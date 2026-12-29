@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>ستۆدیۆی دەنگی خۆم</title>
+<meta name="claude:search" content="ئەپی دروستکردنی ڤیدیۆی کوردی بۆ هەر بابەتێک: فێرکاری، بیرکاری، شێعر، مێژوو، چێشت. دەنگی خۆت تۆمار دەکەیت، موسیقا و وێنە و ڤیدیۆی خۆت زیاد دەکەیت. Kurdish short-video studio for any subject with your own voice, music, photos and clips.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;800&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
+<style>
+/* Layout: preview stage + script list; two columns on wide screens, one on phones */
+:root{--bg:#f3f1ee;--card:#fff;--fg:#1c2327;--mut:#66727a;--line:#ddd8d0;--acc:#0f766e;--accfg:#fff;--rec:#c2323f;--soft:#e8f2f0;
+--disp:"Vazirmatn",Tahoma,sans-serif;--body:"Noto Naskh Arabic",Tahoma,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111719;--card:#1a2225;--fg:#e8eeee;--mut:#98a7ab;--line:#2d393d;--acc:#2bb3a3;--accfg:#06211e;--rec:#f06b76;--soft:#16302e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111719;--card:#1a2225;--fg:#e8eeee;--mut:#98a7ab;--line:#2d393d;--acc:#2bb3a3;--accfg:#06211e;--rec:#f06b76;--soft:#16302e;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.8 var(--body);padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1000px;margin-inline:auto;direction:rtl}
+h1{font:800 26px/1.4 var(--disp);margin:0}
+h2{font:700 17px/1.5 var(--disp);margin:0}
+header p{margin:0 0 14px;color:var(--mut)}
+.cols{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+canvas{width:100%;max-width:100%;height:auto;aspect-ratio:9/16;border-radius:10px;background:#0d2b2e}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>.grow{flex:1 1 130px;min-width:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{font-family:var(--disp);font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 14px;min-height:42px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
+button.rec{border-color:var(--rec);color:var(--rec)}
+button.rec.on{background:var(--rec);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input:not([type=checkbox]),select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;min-height:42px}
+textarea{resize:vertical;min-height:66px}
+input[type=color]{width:64px;padding:3px;height:40px}
+label{font:700 13px var(--disp);color:var(--mut);display:flex;flex-direction:column;gap:2px}
+label.chk{flex-direction:row;align-items:center;gap:8px}
+.line{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.hint{background:var(--soft);border-radius:8px;padding:4px 10px;font-size:15px}
+.note{color:var(--mut);font-size:14px;margin:0;min-height:1.4em}
+progress{width:100%;accent-color:var(--acc)}
+.pair{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+</style>
+</head>
+<body dir="ltr">
+<div class="wrap">
+<header><h1>ستۆدیۆی دەنگی خۆم</h1><p>کەسایەتی هەڵبژێرە، ڕستە بنووسە، بە دەنگی خۆت بیخوێنەوە و ڤیدیۆکە دابگرە.</p></header>
+<div class="cols">
+ <div class="stack">
+  <section class="card">
+   <canvas id="cv" width="720" height="1280" aria-label="پێشبینینی ڤیدیۆ"></canvas>
+   <progress id="bar" max="1" value="0"></progress>
+   <div class="row"><button class="pri grow" id="play">▶ پێشبینین</button><button class="grow" id="stop">■ ڕاگرتن</button></div>
+   <button class="pri" id="make">🎬 ڤیدیۆکە دروست بکە</button>
+   <button id="save" hidden>⬇ دابەزاندنی ڤیدیۆ</button>
+   <p class="note" id="msg" role="status"></p>
+  </section>
+ </div>
+ <div class="stack">
+  <section class="card">
+   <h2>١. ناونیشان و کەسایەتییەکان</h2>
+   <div class="row"><label class="grow">ناونیشان<input id="title"></label><label class="grow">ناوی پەیج<input id="page" dir="ltr" placeholder="@your_page"></label></div>
+   <div class="row"><button class="grow" id="export">📤 پڕۆژەکە پاشەکەوت بکە</button><button class="grow" id="import">📥 پڕۆژە بهێنەوە</button></div>
+   <p class="note" id="pmsg" role="status">بۆ گواستنەوە بۆ مۆبایل یا وێبگەڕێکی تر: لێرە پاشەکەوتی بکە و لەوێ بیهێنەوە.</p>
+   <button id="fresh">🗒 پڕۆژەی نوێ (ڕستە و دیمەنەکان پاک بکە)</button>
+   <div class="row" id="presets"></div>
+   <div id="chars" class="stack"></div>
+   <button id="addChar">+ کەسایەتی تر</button>
+   <label>وێنە لە ناوەڕاست (ئارەزوومەندانە، بۆ نموونە وێنەی بابەتەکە)<input type="file" id="img" accept="image/*"></label>
+  </section>
+  <section class="card">
+   <h2>٢. ڕستەکان و دەنگ</h2>
+   <p class="note">هەر ڕستەیەک جیا تۆمار دەکرێت. ئەگەر هەڵەت کرد، تەنیا هەمان ڕستە دووبارە تۆمار بکە. ڕستەی بێ دەنگ تەنیا بە نووسین دەردەکەوێت.</p>
+   <div id="lines" class="stack"></div>
+   <button id="addLine">+ ڕستەی نوێ</button>
+   <div class="row"><label class="grow">وەستان پێش قسە (چرکە)<input type="number" id="pre" min="0" max="15" step="0.5"></label><label class="grow">وەستان دوای قسە (چرکە)<input type="number" id="post" min="0" max="15" step="0.5"></label></div>
+   <label class="chk"><input type="checkbox" id="clean" checked> دەنگەکە پاک و بەرز بکە</label>
+   <label>موسیقا لەژێر قسەکان<select id="music"></select></label>
+   <label>بەرزیی موسیقا<input type="range" id="mvol" min="0.05" max="0.6" step="0.05"></label>
+   <button id="hearMusic">🎵 گوێ لە موسیقا بگرە</button>
+  </section>
+  <section class="card">
+   <h2>کارێک بە ئەپەکە بڵێ</h2>
+   <label id="askBox">بنووسە چی بکات<textarea id="task" placeholder="بۆ نموونە: ٧×٨ بۆ منداڵان فێر بکە · چێشتی دۆڵمە هەنگاو بە هەنگاو · مێژووی نەورۆز بە کورتی"></textarea></label>
+   <label>ناوی شتەکان بۆ دوگمەکان (ئارەزوومەندانە، بە کۆما)<input id="notes" placeholder="تۆرەنج، مێوژە ڕەشە، عەنبەر"></label>
+   <label class="chk"><input type="checkbox" id="swap" checked> کاری نوێ: دیمەن و ڕستە کۆنە بێدەنگەکان لاببە</label>
+   <button class="pri" id="ask">✨ ئەنجامی بدە</button>
+   <p class="note" id="askMsg" role="status"></p>
+   <div class="row" id="quick"></div>
+   <label>جۆری بۆن (ڕەنگی پاشبنەما)<select id="mood"></select></label>
+   <div id="fx" class="stack"></div>
+   <div id="scents" class="stack"></div>
+   <h2>وێنەی بەرامەکان</h2>
+   <p class="note">هەر وێنەیەک جارێک دابنێ. هەر کاتێک هەمان ناو لە عەترێکی تردا هەبوو، خۆی دەریدەخات.</p>
+   <div class="row"><label class="grow">ناوی بەرامە<input id="sname" placeholder="شکۆفەی پرتەقاڵ"></label><button id="sadd">🖼 وێنەکەی دابنێ</button></div>
+   <p class="note" id="smsg" role="status"></p>
+   <div id="lib" class="stack"></div>
+  </section>
+  <section class="card">
+   <h2>٣. چۆنیەتی وتنی وشەکان</h2>
+   <p class="note">وشەکە بنووسە و پاشان چۆن دەبێژرێت. لە کاتی تۆمارکردندا لە خوار ڕستەکە پیشانت دەدرێت. نووسینی ناو ڤیدیۆکە ناگۆڕێت.</p>
+   <div id="dict" class="stack"></div>
+   <button id="addWord">+ وشەی تر</button>
+   <button id="copyAI">کۆپیی دەق بۆ دەنگی ژیری دەستکرد</button>
+   <textarea id="aiOut" hidden readonly></textarea>
+  </section>
+ </div>
+</div>
+<p class="note" style="text-align:center">دروستکراوە لەلایەن خاڵۆ مەسعود و Claude</p>
+</div>
+<script>
+const $=id=>document.getElementById(id), cv=$("cv"), g=cv.getContext("2d");
+const KINDS={man:"پیاو",woman:"ژن",girl:"کچ",boy:"کوڕ",elder:"پیرەمێرد"};
+const OUTFITS={plain:"جلی ئاسایی",kurd:"جلی کوردی",bride:"جلی بووک",groom:"جلی زاوا"};
+const LOOK={plain:[null,"#f4f1ea","#2b2b2b"],kurd:[null,"#2f7d5c","#1f1f24"],bride:["#c8102e","#d9a520","#ffffff"],groom:["#2f4a6d","#b3202a","#1f1f24"]};
+const PRESETS={"باوک و کچ":[["باوک","man","kurd","own",{col:"#6b5b45"}],["کچ","girl","kurd","child",{col:"#d9606e"}]],
+ "برا و خوشک":[["برا","boy","kurd","own",{col:"#3f6fa8"}],["خوشک","girl","kurd","woman",{col:"#8a4fa0"}]],
+ "بووک و زاوا":[["زاوا","man","groom","own",{}],["بووک","woman","bride","woman",{}]]};
+function preset(k){
+  S.chars.forEach(c=>{delete photos[c.id];store("p"+c.id)});
+  S.chars=PRESETS[k].map(([name,kind,outfit,voice,extra],i)=>({id:i+1,name,kind,outfit,voice,head:outfit!=="plain",...extra}));
+  S.lines.forEach(l=>{if(!S.chars.some(c=>c.id===l.c))l.c=1});persist();renderAll();
+}
+const COL=["#e9a23b","#d9606e","#5b9bd5"];
+let S={title:"ڤیدیۆی من",page:"",clean:true,
+ chars:[{id:1,name:"ئاراس",kind:"man"},{id:2,name:"هێلین",kind:"woman"}],
+ lines:[{id:1,c:1,text:"سڵاو، ئەمڕۆ باسی چی دەکەین؟"},{id:2,c:2,text:"ئەمڕۆ شتێکی نوێ فێر دەبین."}],
+ dict:[["پێرسیۆس","پێر-سی-یۆس"]],fx:[]};
+try{const s=JSON.parse(localStorage.getItem("studio")||"null"); if(s&&s.lines){S=s;S.fx=(S.fx||[])}}catch(e){}
+const persist=()=>{try{localStorage.setItem("studio",JSON.stringify(S))}catch(e){}};
+const nid=a=>a.reduce((m,x)=>Math.max(m,x.id),0)+1;
+const say=t=>$("msg").textContent=t;
+const audio={}; let pic=null, AC=null;
+const ac=()=>AC||(AC=new (window.AudioContext||window.webkitAudioContext)());
+
+/* keep recordings across reloads */
+const idb=new Promise(res=>{try{const r=indexedDB.open("studio",1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+async function store(k,v){const d=await idb;if(!d)return;const s=d.transaction("a","readwrite").objectStore("a");v?s.put(v,k):s.delete(k)}
+async function load(k){const d=await idb;if(!d)return null;return new Promise(res=>{const r=d.transaction("a").objectStore("a").get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)})}
+
+async function setAudio(id,blob,keep){
+  const buf=await ac().decodeAudioData(await blob.arrayBuffer());
+  const d=buf.getChannelData(0), sr=buf.sampleRate, step=Math.floor(sr*.03), env=[];
+  let peak=0;
+  for(let i=0;i<d.length;i+=step){let s=0,n=0;for(let j=i;j<Math.min(i+step,d.length);j++){const v=Math.abs(d[j]);s+=v*v;n++;if(v>peak)peak=v}env.push(Math.sqrt(s/n))}
+  const top=Math.max(...env,1e-4), loud=env.map(v=>v>top*.08);
+  let a=loud.indexOf(true), b=loud.lastIndexOf(true); if(a<0){a=0;b=env.length-1}
+  a=Math.max(0,a-4); b=Math.min(env.length-1,b+6);
+  audio[id]={buf,blob,env:env.slice(a,b+1).map(v=>v/top),start:a*.03,dur:Math.min(buf.duration-a*.03,(b-a+1)*.03),peak};
+  if(keep)store(id,blob);
+}
+
+/* voice changer: formant shift by resampling, pitch by PSOLA, same duration */
+const VOICES={own:["دەنگی خۆم",1,1],man:["پیاوێکی تر (قووڵ)",.8,.9],woman:["ژن",1.65,1.17],child:["منداڵ",1.9,1.3],old:["پیرەمێرد",.92,.94]};
+function changeVoice(x,sr,pitch,formant){
+  const N=x.length, y=new Float32Array(Math.floor(N/formant));
+  for(let i=0;i<y.length;i++){const p=i*formant,j=p|0,f=p-j;y[i]=x[j]*(1-f)+(x[j+1]||0)*f}
+  const ratio=pitch/formant, hop=Math.round(sr*.01), dec=Math.max(1,Math.round(sr/8000)), dsr=sr/dec;
+  const d=new Float32Array(Math.floor(y.length/dec));
+  for(let i=0;i<d.length;i++){let s=0;for(let k=0;k<dec;k++)s+=y[i*dec+k];d[i]=s/dec}
+  /* pitch period per 10 ms (0 = unvoiced) */
+  const lo=Math.floor(dsr/(450*formant)), hi=Math.ceil(dsr/(65*formant)), W=Math.round(dsr*.03), per=[];
+  for(let c=0;c<y.length;c+=hop){
+    const s=Math.max(0,Math.min(d.length-W-hi,Math.round(c/dec)-(W>>1)));
+    let best=0,r=[];
+    for(let L=lo;L<=hi;L++){let a=0,e1=0,e2=0;for(let i=0;i<W;i++){const u=d[s+i]||0,v=d[s+i+L]||0;a+=u*v;e1+=u*u;e2+=v*v}r[L]=a/Math.sqrt(e1*e2+1e-12);if(r[L]>best)best=r[L]}
+    let T=0; if(best>.45){for(let L=lo+1;L<hi;L++)if(r[L]>best*.88&&r[L]>=r[L-1]&&r[L]>=r[L+1]){T=L*dec;break}}
+    per.push(T);
+  }
+  /* analysis marks, locked to waveform peaks when voiced */
+  const un=Math.round(sr*.006), marks=[]; let m=0;
+  while(m<y.length){
+    const T=per[Math.min(per.length-1,Math.floor(m/hop))]||0;
+    if(T&&marks.length&&marks[marks.length-1].v){
+      const q=Math.round(T*.2);let bi=m,bv=-1e9;for(let i=Math.max(0,m-q);i<=Math.min(y.length-1,m+q);i++)if(y[i]>bv){bv=y[i];bi=i}
+      if(bi>marks[marks.length-1].p)m=bi;
+    }
+    marks.push({p:m,T:T||un,v:!!T}); m+=T||un;
+  }
+  const out=new Float32Array(N), norm=new Float32Array(N); let t=0,k=0;
+  while(t<N){
+    const src=t*y.length/N; while(k<marks.length-1&&Math.abs(marks[k+1].p-src)<=Math.abs(marks[k].p-src))k++;
+    const a=marks[k], h=a.T;
+    for(let i=-h;i<h;i++){const o=Math.round(t)+i,j=a.p+i;if(o<0||o>=N||j<0||j>=y.length)continue;const w=.5+.5*Math.cos(Math.PI*i/h);out[o]+=y[j]*w;norm[o]+=w}
+    t+=a.v?h/ratio:h;
+  }
+  for(let i=0;i<N;i++)if(norm[i]>.2)out[i]/=norm[i];
+  return out;
+}
+
+function voiced(id,voice){
+  const a=audio[id]; if(!VOICES[voice]||voice==="own")return a;
+  a.cache=a.cache||{};
+  if(!a.cache[voice]){
+    const b=a.buf, data=changeVoice(b.getChannelData(0),b.sampleRate,VOICES[voice][1],VOICES[voice][2]);
+    let peak=0;for(const v of data)if(Math.abs(v)>peak)peak=Math.abs(v);
+    const nb=ac().createBuffer(1,data.length,b.sampleRate);nb.copyToChannel(data,0);
+    a.cache[voice]={buf:nb,peak,start:a.start,dur:a.dur};
+  }
+  return a.cache[voice];
+}
+const voiceOf=l=>(S.chars.find(c=>c.id===l.c)||{}).voice||"own";
+
+/* ---------- form ---------- */
+function el(tag,props,...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+function pron(t){for(const [w,h] of S.dict)if(w.trim()&&h.trim())t=t.split(w.trim()).join(h.trim());return t}
+function renderChars(){
+  $("chars").replaceChildren(...S.chars.map((c,i)=>{
+    const pick=(label,map,val,set)=>el("select",{ariaLabel:label,onchange(){set(this.value);persist();draw(0)}},...Object.entries(map).map(([v,t])=>el("option",{value:v,textContent:t,selected:v===val})));
+    const grow=x=>el("div",{className:"grow"},x);
+    const name=el("input",{value:c.name,ariaLabel:"ناوی کەسایەتی",oninput(){c.name=this.value;persist();draw(0)},onchange:renderLines});
+    const kind=pick("جۆر",KINDS,c.kind,v=>c.kind=v);
+    const vo=pick("دەنگ",Object.fromEntries(Object.entries(VOICES).map(([v,a])=>[v,"دەنگ: "+a[0]])),c.voice||"own",v=>c.voice=v);
+    const outfit=pick("جل",OUTFITS,c.outfit||"plain",v=>{c.outfit=v;c.head=v!=="plain";delete c.col;delete c.col2;delete c.col3;setTimeout(renderChars)});
+    const def=LOOK[c.outfit||"plain"];
+    const colour=(key,label,d)=>el("label",{},label,el("input",{type:"color",value:c[key]||d,oninput(){c[key]=this.value;persist();draw(0)}}));
+    const head=el("label",{className:"chk"},el("input",{type:"checkbox",checked:!!c.head,onchange(){c.head=this.checked;persist();draw(0)}}),"سەرپۆش");
+    const del=el("button",{textContent:"✕",ariaLabel:"سڕینەوە",disabled:S.chars.length<2,onclick(){S.chars.splice(i,1);S.lines.forEach(l=>{if(l.c===c.id)l.c=S.chars[0].id});persist();renderAll()}});
+    return el("div",{className:"line"},
+      el("div",{className:"row"},grow(name),del),
+      el("div",{className:"row"},grow(kind),grow(outfit),grow(vo)),
+      el("div",{className:"row"},el("button",{textContent:photos[c.id]?"🖼 عەکسەکە لابە":"🖼 عەکسی خۆم دابنێ",onclick(){if(photos[c.id]){delete photos[c.id];store("p"+c.id);renderChars();draw(0)}else picker("image/*",async f=>{await setPhoto(c.id,f,true);renderChars()})}})),
+      el("div",{className:"row"},colour("col","جل",def[0]||COL[i]),colour("col2","کەوا / پشتێن",def[1]),colour("col3","سەرپۆش",def[2]),head))}));
+  $("addChar").disabled=S.chars.length>=3;
+}
+let recorder=null, recId=null, micFail=false; const status={};
+function renderLines(){
+  $("lines").replaceChildren(...S.lines.map((l,i)=>{
+    const who=el("select",{ariaLabel:"کێ دەیڵێت",onchange(){l.c=+this.value;persist();draw(0)}},...S.chars.map(c=>el("option",{value:c.id,textContent:c.name||"بێناو",selected:c.id===l.c})));
+    const hint=el("div",{className:"hint"});
+    const upd=()=>{const p=pron(l.text);hint.hidden=p===l.text;hint.textContent="وا بیخوێنەوە: "+p};
+    const txt=el("textarea",{value:l.text,ariaLabel:"ڕستە "+(i+1),oninput(){l.text=this.value;persist();upd();draw(0)}});
+    const on=recId===l.id;
+    const rec=el("button",{className:"rec"+(on?" on":""),textContent:on?"■ تەواو":(audio[l.id]?"● دووبارە تۆمار":"● تۆمارکردن"),disabled:recId!==null&&!on,onclick:()=>record(l.id)});
+    const hear=el("button",{textContent:"🔊 گوێگرتن",disabled:!audio[l.id],onclick:()=>hearOne(l.id)});
+    const file=el("input",{type:"file",accept:"audio/*",hidden:true,async onchange(){const f=this.files[0];if(!f)return;try{await setAudio(l.id,f,true);status[l.id]="✓ دەنگەکە زیاد کرا.";renderLines()}catch(e){status[l.id]="ئەم فایلە ناخوێنرێتەوە. mp3 یان m4a یان wav تاقی بکەرەوە.";renderLines()}}});
+    const up=el("button",{textContent:"📁 فایلی دەنگ",onclick:()=>file.click()});
+    const del=el("button",{textContent:"✕",ariaLabel:"سڕینەوەی ڕستە",disabled:recId!==null,onclick(){S.lines.splice(i,1);delete audio[l.id];store(l.id);delete media[l.id];store("m"+l.id);persist();renderLines();draw(0)}});
+    upd();
+    const phone=el("input",{type:"file",accept:"audio/*",hidden:true,onchange:file.onchange});phone.setAttribute("capture","user");
+    const st=el("div",{className:"note",textContent:status[l.id]||""});st.setAttribute("role","status");
+    const alt=el("button",{className:"pri",textContent:"🎙 بە تۆمارکەری مۆبایل",hidden:!micFail,onclick:()=>phone.click()});
+    const mb=el("button",{textContent:media[l.id]?"🖼 وێنە/ڤیدیۆکە لابە":"🖼 وێنە یان ڤیدیۆ",onclick(){if(media[l.id]){delete media[l.id];store("m"+l.id);renderLines();draw(0)}else picker("image/*,video/*",async f=>{await setMedia(l.id,f,true);renderLines()})}});
+    return el("div",{className:"line"},who,txt,hint,el("div",{className:"row"},rec,hear,up,mb,del,file,alt,phone),st)}));
+}
+function renderDict(){
+  $("dict").replaceChildren(...S.dict.map((p,i)=>el("div",{className:"pair"},
+    el("input",{value:p[0],placeholder:"وشە",ariaLabel:"وشە",oninput(){p[0]=this.value;persist()},onchange:renderLines}),
+    el("input",{value:p[1],placeholder:"چۆن دەبێژرێت",ariaLabel:"چۆنیەتی وتن",oninput(){p[1]=this.value;persist()},onchange:renderLines}),
+    el("button",{textContent:"✕",ariaLabel:"سڕینەوە",onclick(){S.dict.splice(i,1);persist();renderDict();renderLines()}}))));
+}
+function renderAll(){renderChars();renderLines();renderDict();draw(0)}
+$("presets").replaceChildren(...Object.keys(PRESETS).map(k=>el("button",{textContent:k,onclick:()=>preset(k)})));
+const MOODS={none:["ئاسایی","#12464a","#08191c"],sweet:["شیرین","#7a2c56","#2a0d24"],bitter:["تاڵ","#3b3a1c","#12130a"],fresh:["تازە و فێنک","#12577a","#061c2e"],warm:["گەرم و چێوی","#6e3514","#211006"]};
+const EMOJI=[["لیمۆ","🍋"],["تۆرەنج","🍋"],["پرتەقاڵ","🍊"],["ماندارین","🍊"],["گریپ","🍊"],["سێو","🍎"],["هەنار","🍎"],["هەرمێ","🍐"],["قۆخ","🍑"],["تووفڕەنگی","🍓"],["گێلاس","🍒"],["ترێ","🍇"],["مێوژ","🍇"],["ئەناناس","🍍"],["مانگۆ","🥭"],["گوێزی هیند","🥥"],["گوڵاو","🌹"],["گوڵەباخ","🌹"],["گوڵ","🌸"],["یاسەمین","🌼"],["وانیلا","🍦"],["هەنگوین","🍯"],["چوکلێت","🍫"],["شۆکۆلات","🍫"],["کاکاو","🍫"],["قاوە","☕"],["دارچین","🟤"],["بیبەر","🌶️"],["نەعنا","🌿"],["پوونە","🌿"],["سوزنە","🌿"],["گەڵا","🍃"],["چێو","🪵"],["سەندەل","🪵"],["دار","🪵"],["عوود","🪵"],["تووتن","🍂"],["تەنباک","🍂"],["دەریا","🌊"],["ئاو","💧"],["عەنبەر","🟠"],["مسک","🤍"],["شەکر","🍬"],["کارامێل","🍮"]];
+const emojiOf=n=>(EMOJI.find(([w])=>n.includes(w))||[])[1]||"";
+const scentImg={};
+/* one picture per scent name, kept for every later perfume; spelling variants match */
+const key=n=>String(n||"").replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/ێ/g,"ی").replace(/ڕ/g,"ر").replace(/ڵ/g,"ل").replace(/[\u200c\s]/g,"").replace(/ەی/g,"ە");
+const imgOf=n=>scentImg[key(n)];
+async function saveScent(name,f){const k=key(name);scentImg[k]=await imgFrom(f);S.lib=S.lib||{};S.lib[k]=name.trim();persist();store("s"+k,f);renderScents();draw(0)}
+function dropScent(k){delete scentImg[k];if(S.lib)delete S.lib[k];persist();store("s"+k);renderScents();draw(0)}
+function renderScents(){
+  const lib=S.lib||{};
+  $("lib").replaceChildren(...Object.entries(lib).map(([k,n])=>el("div",{className:"row"},el("span",{className:"grow",textContent:"🖼 "+n}),el("button",{textContent:"✕",ariaLabel:"سڕینەوەی وێنەی "+n,onclick:()=>dropScent(k)}))));
+  const names=[...new Set(S.fx.flatMap(f=>(f.items||[]).map(i=>i.n)).filter(n=>n&&!lib[key(n)]))];
+  $("scents").replaceChildren(...(names.length?[el("p",{className:"note",textContent:"ئەم بەرامانە هێشتا وێنەی خۆتیان نییە:"})]:[]),...names.map(n=>el("div",{className:"row"},el("span",{className:"grow",textContent:emojiOf(n)+" "+n}),
+    el("button",{textContent:"وێنە دابنێ",onclick:()=>picker("image/*",f=>saveScent(n,f))}))));
+}
+async function loadScents(){for(const k of Object.keys(S.lib||{}))if(!scentImg[k]){const x=await load("s"+k);if(x){try{scentImg[k]=await imgFrom(x)}catch(e){}}}renderScents();draw(0)}
+/* his own photos and clips: shown as they are, never altered; and background music */
+const photos={}, media={};
+function imgFrom(blob){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(blob)})}
+async function setPhoto(id,blob,keep){photos[id]=await imgFrom(blob);if(keep)store("p"+id,blob);draw(0)}
+async function setMedia(id,blob,keep){
+  if(blob.type.startsWith("video")){
+    const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=URL.createObjectURL(blob);
+    await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=rej});
+    media[id]={v,dur:isFinite(v.duration)?Math.min(20,v.duration):4};
+    if(keep&&!audio[id]){try{await setAudio(id,blob,true)}catch(e){}}
+  } else media[id]={i:await imgFrom(blob)};
+  if(keep)store("m"+id,blob);draw(0);
+}
+function picker(accept,onfile){const f=el("input",{type:"file",accept,hidden:true,onchange(){const x=this.files[0];if(x)onfile(x).catch(()=>say("ئەم فایلە ناکرێتەوە."))}});document.body.append(f);f.click();setTimeout(()=>f.remove(),600000)}
+function cover(src,w,h,x,y,W,H,r){
+  g.save();g.beginPath();g.roundRect(x,y,W,H,r);g.clip();g.fillStyle="#061416";g.fillRect(x,y,W,H);
+  const k=Math.min(W/w,H/h);g.drawImage(src,x+(W-w*k)/2,y+(H-h*k)/2,w*k,h*k);g.restore();
+}
+function ring(x,y,r,level){g.strokeStyle="#ffd98a";g.lineWidth=6+level*14;g.beginPath();g.arc(x,y,r+level*10,0,7);g.stroke()}
+function photoFace(im,x,y,r,level){
+  g.save();g.beginPath();g.arc(x,y,r,0,7);g.clip();const k=Math.max(2*r/im.width,2*r/im.height);g.drawImage(im,x-im.width*k/2,y-im.height*k/2,im.width*k,im.height*k);g.restore();
+  ring(x,y,r,level);
+}
+function bars(level,t,y){for(let i=0;i<15;i++){const h=8+level*60*Math.abs(Math.sin(i*1.7+t*9));box(360+(i-7)*22-6,y-h/2,12,h,6,"#ffd98a")}}
+
+const MUSIC={none:"بێ موسیقا",calm:"ئارام",happy:"شاد",daf:"دەف و ڕیتم",epic:"حەماسی",file:"فایلی موسیقای خۆم"};
+let musicFile=null;
+/* key follows the pitch of his own recordings */
+function voiceKey(){
+  for(const l of S.lines){const a=audio[l.id];if(!a)continue;
+    const d=a.buf.getChannelData(0),sr=a.buf.sampleRate,N=2048,f=[];
+    for(let s=0;s+N*2<d.length&&f.length<12;s+=sr>>2){let e=0;for(let i=0;i<N;i++)e+=d[s+i]**2;if(e/N<1e-4)continue;
+      let best=.5,bl=0;for(let L=Math.floor(sr/350);L<sr/80;L+=2){let p=0,q=0,w=0;for(let i=0;i<N;i+=3){p+=d[s+i]*d[s+i+L];q+=d[s+i]**2;w+=d[s+i+L]**2}const r=p/Math.sqrt(q*w+1e-12);if(r>best+.02){best=r;bl=L}}
+      if(bl)f.push(sr/bl)}
+    if(f.length){f.sort((x,y)=>x-y);let v=f[f.length>>1];while(v>220)v/=2;while(v<110)v*=2;return v}
+  }
+  return 146.8;
+}
+async function makeMusic(style,sec){
+  const sr=44100,o=new OfflineAudioContext(1,Math.ceil(sr*(sec+.5)),sr),root=voiceKey();
+  const note=(semi,t,d,type,vol)=>{if(t>=sec)return;const s=o.createOscillator(),gn=o.createGain();s.type=type;s.frequency.value=root*2**(semi/12);gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(vol,t+Math.min(.08,d/4));gn.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(gn);gn.connect(o.destination);s.start(t);s.stop(t+d+.05)};
+  const nb=o.createBuffer(1,sr/4,sr),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const hit=(t,f,d,vol)=>{if(t>=sec)return;const s=o.createBufferSource(),bp=o.createBiquadFilter(),gn=o.createGain();s.buffer=nb;bp.type="bandpass";bp.frequency.value=f;bp.Q.value=1.2;gn.gain.setValueAtTime(vol,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(bp);bp.connect(gn);gn.connect(o.destination);s.start(t);s.stop(t+d+.02)};
+  const bpm={calm:66,happy:112,daf:96,epic:84}[style],beat=60/bpm;
+  const scale=style==="happy"?[0,2,4,7,9,12,14,16]:style==="daf"?[0,1,4,5,7,8,10,12]:[0,2,3,5,7,8,10,12];
+  const chords=style==="happy"?[0,5,7,0]:[0,-4,-2,0];
+  let p=2;const phrase=[];for(let i=0;i<16;i++){p=Math.max(0,Math.min(7,p+[-2,-1,-1,1,1,2,0][(i*5+Math.floor(root))%7]));phrase.push(i%8===7?0:p)}
+  for(let i=0,t=0;t<sec;i++,t+=beat){
+    const ch=chords[Math.floor(i/4)%4];
+    if(i%4===0)for(const s of [0,7,12])note(ch+s-12,t,beat*4,style==="epic"?"sawtooth":"sine",style==="epic"?.05:.12);
+    note(scale[phrase[i%16]],t,beat*.95,"triangle",.22);
+    if(style!=="calm")note(scale[phrase[(i+3)%16]]+12,t+beat/2,beat*.45,"triangle",.09);
+    if(style==="daf"){hit(t,140,.25,1.6);hit(t+beat*.5,900,.09,.5);hit(t+beat*.75,900,.09,.35)}
+    if(style==="happy"){hit(t,120,.15,.8);hit(t+beat/2,5000,.05,.25)}
+    if(style==="epic"&&i%2===0)hit(t,90,.5,1.8);
+  }
+  return o.startRendering();
+}
+
+/* free scenes: steps (maths, poems, recipes, history) and drawings built from simple elements */
+const num=(v,d,lo,hi)=>Number.isFinite(+v)?Math.max(lo,Math.min(hi,+v)):d;
+const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;
+function cleanFree(x){
+  const when=x.when==="after"?"after":"before";
+  if(x.type==="steps"){const rows=(Array.isArray(x.rows)?x.rows:[]).map(r=>String(r).slice(0,80)).filter(Boolean).slice(0,9);
+    return rows.length?{type:"steps",title:String(x.title||"").slice(0,60),rows,sec:num(x.sec,Math.max(4,rows.length*1.6),2,30),when,items:[]}:null}
+  const els=(Array.isArray(x.els)?x.els:[]).slice(0,60).map(e=>({k:["emoji","text","circle","rect","line","arrow"].includes(e&&e.k)?e.k:"text",v:String(e&&e.v||"").slice(0,60),
+    x:num(e.x,360,0,720),y:num(e.y,640,0,1280),x2:num(e.x2,360,0,720),y2:num(e.y2,640,0,1280),size:num(e.size,60,4,600),c:hex(e.c,"#fff3da"),at:num(e.at,0,0,28),
+    tx:e.tx==null?null:num(e.tx,0,0,720),ty:e.ty==null?null:num(e.ty,0,0,1280),spin:num(e.spin,0,-5,5)}));
+  return els.length?{type:"custom",title:String(x.title||"").slice(0,60),els,sec:num(x.sec,6,2,30),when,items:[]}:null;
+}
+function drawSteps(f,t){
+  const gap=Math.min(105,820/f.rows.length), per=(f.sec-1)/f.rows.length;
+  if(f.title)label(f.title,360,230,50,"#ffd98a");
+  f.rows.forEach((r,i)=>{const q=ease((t-.3-i*per)/.5);if(!q)return;const y=340+i*gap;g.save();g.globalAlpha=q;
+    box(40+(1-q)*200,y-gap*.42,640,gap*.84,18,"rgba(255,255,255,.95)");g.direction="rtl";let sz=38;g.font="800 "+sz+"px "+F;while(g.measureText(r).width>600&&sz>20)g.font="700 "+(--sz)+"px "+F;g.fillStyle="#14282b";g.fillText(r,360+(1-q)*200,y);g.restore()});
+}
+function drawCustom(f,t){
+  for(const e of f.els){
+    const q=ease((t-e.at)/.6);if(!q)continue;
+    const m=ease((t-e.at)/Math.max(1,f.sec-e.at-.5)), x=e.tx==null?e.x:e.x+(e.tx-e.x)*m, y=e.ty==null?e.y:e.y+(e.ty-e.y)*m;
+    g.save();g.globalAlpha=q;
+    if(e.k==="line"||e.k==="arrow"){g.strokeStyle=e.c;g.lineWidth=Math.min(30,e.size);g.lineCap="round";const X=x+(e.x2-e.x)*q,Y=y+(e.y2-e.y)*q;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);
+      if(e.k==="arrow"){const a=Math.atan2(Y-y,X-x);for(const d of [2.6,-2.6]){g.moveTo(X,Y);g.lineTo(X+Math.cos(a+d)*34,Y+Math.sin(a+d)*34)}}g.stroke()}
+    else{g.translate(x,y);g.rotate(e.spin*t);g.scale(.6+.4*q,.6+.4*q);
+      if(e.k==="circle")disc(0,0,e.size/2,e.size/2,e.c);
+      else if(e.k==="rect")box(-e.size/2,-e.size/2,e.size,e.size,16,e.c);
+      else{g.direction="rtl";g.font=(e.k==="emoji"?"":"800 ")+Math.min(e.size,200)+"px "+F;g.fillStyle=e.c;g.fillText(e.v,0,0)}}
+    g.restore();
+  }
+  if(f.title)label(f.title,360,210,48,"#ffd98a");
+}
+$("music").replaceChildren(...Object.entries(MUSIC).map(([v,t])=>el("option",{value:v,textContent:t,selected:v===(S.music||"none")&&v!=="file"})));
+$("mvol").value=S.mvol||.2;$("mvol").oninput=e=>{S.mvol=+e.target.value;persist()};
+$("music").onchange=e=>{const v=e.target.value;if(v==="file")picker("audio/*",async f=>{musicFile=await ac().decodeAudioData(await f.arrayBuffer());S.music="file";persist();say("موسیقاکە زیاد کرا.")});else{S.music=v;persist()}};
+async function musicFor(sec){const m=S.music||"none";if(m==="none")return null;if(m==="file")return musicFile;return makeMusic(m,sec)}
+function musicSource(buf,sec,dest){const s=ac().createBufferSource(),gn=ac().createGain();s.buffer=buf;s.loop=true;gn.gain.value=S.mvol||.2;s.connect(gn);gn.connect(ac().destination);if(dest)gn.connect(dest);return s}
+$("hearMusic").onclick=async()=>{stopAll();await ac().resume();const b=await musicFor(8);if(!b)return say("سەرەتا جۆرە موسیقایەک هەڵبژێرە.");const s=musicSource(b);s.start();s.stop(ac().currentTime+8);run={srcs:[s],single:true};s.onended=()=>{if(run&&run.srcs[0]===s)run=null}};
+$("sadd").onclick=()=>{const n=$("sname").value.trim();if(!n){$("smsg").textContent="سەرەتا ناوی بەرامەکە بنووسە.";return}picker("image/*",async f=>{await saveScent(n,f);$("sname").value="";$("smsg").textContent="✓ «"+n+"» پاشەکەوت کرا."})};
+for(const k of ["pre","post"]){$(k).value=S[k]||0;$(k).oninput=e=>{S[k]=Math.max(0,Math.min(15,+e.target.value||0));persist()}}
+$("mood").replaceChildren(...Object.entries(MOODS).map(([v,a])=>el("option",{value:v,textContent:a[0],selected:v===(S.mood||"none")})));
+$("mood").onchange=e=>{S.mood=e.target.value;persist();draw(0)};
+const refreshForm=()=>{for(const k of ["pre","post"])$(k).value=S[k]||0;$("mood").value=S.mood||"none";$("music").value=S.music&&S.music!=="file"?S.music:"none";$("mvol").value=S.mvol||.2;$("title").value=S.title;$("page").value=S.page;$("clean").checked=S.clean};
+$("title").value=S.title;$("page").value=S.page;$("clean").checked=S.clean;
+$("title").oninput=e=>{S.title=e.target.value;persist();draw(0)};
+$("page").oninput=e=>{S.page=e.target.value;persist();draw(0)};
+$("clean").onchange=e=>{S.clean=e.target.checked;persist()};
+let armed=0;$("fresh").onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();return say("دڵنیایت؟ جارێکی تر دایبگرە.")}S.lines.forEach(l=>{delete audio[l.id];delete media[l.id];store(l.id);store("m"+l.id)});S.lines=[{id:1,c:S.chars[0].id,text:""}];S.fx=[];S.title="";$("title").value="";pic=null;store("pic");S.mood="none";$("mood").value="none";persist();renderAll();renderFx();renderScents();say("پڕۆژەی نوێ ئامادەیە.")};
+$("addChar").onclick=()=>{S.chars.push({id:nid(S.chars),name:"کەسی نوێ",kind:"girl"});persist();renderAll()};
+$("addLine").onclick=()=>{const last=S.lines[S.lines.length-1];const i=S.chars.findIndex(c=>last&&c.id===last.c);S.lines.push({id:Math.max(Date.now()%1e9,nid(S.lines)),c:S.chars[(i+1)%S.chars.length].id,text:""});persist();renderLines()};
+$("addWord").onclick=()=>{S.dict.push(["",""]);persist();renderDict()};
+$("copyAI").onclick=async()=>{const t=S.lines.map(l=>pron(l.text)).join("\n"),o=$("aiOut");o.value=t;o.hidden=false;try{await navigator.clipboard.writeText(t);say("دەقەکە کۆپی کرا.")}catch(e){o.select();say("دەقەکە هەڵبژێردراوە؛ خۆت کۆپیی بکە.")}};
+$("img").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{pic=im;store("pic",f);draw(0)};im.src=URL.createObjectURL(f)};
+
+/* ---------- recording ---------- */
+async function record(id){
+  if(recorder){recorder.stop();return}
+  if(recId!==null)return;
+  stopAll(); recId=id; status[id]="چاوەڕێی ڕێگەپێدانی مایکرۆفۆن… «Allow» دابگرە."; renderLines();
+  let stream;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    recorder=new MediaRecorder(stream);
+  }catch(e){
+    recId=null; micFail=true; if(stream)stream.getTracks().forEach(t=>t.stop());
+    status[id]="مایکرۆفۆن نەکرایەوە ("+(e&&e.name||"هەڵە")+"). ئەگەر ئێستا ڕێگەت دا، دووبارە «تۆمارکردن» دابگرە. ئەگەر هەر نەبوو، دوگمەی «بە تۆمارکەری مۆبایل» یان «فایلی دەنگ» بەکاربهێنە.";
+    renderLines(); return;
+  }
+  const chunks=[];
+  recorder.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());recorder=null;recId=null;
+    try{await setAudio(id,new Blob(chunks,{type:chunks[0]&&chunks[0].type}),true);status[id]="✓ تۆمار کرا. گوێی لێ بگرە."}catch(e){status[id]="دەنگەکە تۆمار نەبوو، دووبارە هەوڵ بدە."}
+    renderLines()};
+  recorder.start(); status[id]="● تۆمار دەکرێت… قسە بکە، پاشان «تەواو» دابگرە."; renderLines();
+}
+
+/* ---------- drawing ---------- */
+const durOf=l=>audio[l.id]?audio[l.id].dur+.35:media[l.id]&&media[l.id].v?media[l.id].dur:Math.max(2.2,l.text.length*.085);
+const F='"Vazirmatn",Tahoma,sans-serif';
+function wrap(t,w){const out=[];let cur="";for(const word of t.split(/\s+/).filter(Boolean)){const n=cur?cur+" "+word:word;if(g.measureText(n).width>w&&cur){out.push(cur);cur=word}else cur=n}if(cur)out.push(cur);return out}
+function box(x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function disc(x,y,rx,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()}
+function shape(d,fill){g.fillStyle=fill;g.fill(new Path2D(d))}
+function line(d,col,w){g.strokeStyle=col;g.lineWidth=w;g.lineCap="round";g.stroke(new Path2D(d))}
+function lin(y0,y1,a,b){const x=g.createLinearGradient(0,y0,0,y1);x.addColorStop(0,a);x.addColorStop(1,b);return x}
+function person(c,x,y,s,col,mouth,t,active){
+  const k=c.kind, fem=k==="woman"||k==="girl";
+  const outfit=c.outfit||"plain", def=LOOK[outfit], col2=c.col2||def[1], col3=c.col3||def[2];
+  col=c.col||def[0]||col;
+  const bob=active?Math.sin(t*5)*3:0, blink=((t+c.id*1.3)%3.4)<.13;
+  g.save();g.translate(x,y+bob);g.scale(s,s);
+  const hair=k==="elder"?"#cfd4d8":fem?"#35211a":"#241915", hi=k==="elder"?"#eef1f3":"#5a3a2b";
+  const lip=fem?"#b4525a":"#a0605a";
+  /* veil behind the head */
+  if(fem&&c.head){g.save();g.globalAlpha=outfit==="bride"?.8:.95;shape("M-96,-80C-160,-10 -150,150 -175,250L-90,250C-80,120 -90,0 -60,-80ZM96,-80C160,-10 150,150 175,250L90,250C80,120 90,0 60,-80Z",col3);g.restore()}
+  if(k==="woman")shape("M-108,-40C-120,-150 120,-150 108,-40C108,60 138,110 112,150C70,175 -70,175 -112,150C-138,110 -108,60 -108,-40Z",lin(-130,160,hi,hair));
+  if(k==="girl")for(const m of [-1,1]){g.save();g.scale(m,1);shape("M70,-40C135,-30 128,60 102,120C92,95 66,70 74,20Z",lin(-40,120,hi,hair));disc(80,-28,13,13,col);g.restore()}
+  /* shoulders and clothes */
+  shape("M-150,290C-148,160 -110,122 -40,106L40,106C110,122 148,160 150,290Z",col);
+  shape("M-150,290C-148,160 -110,122 -40,106C-90,150 -100,210 -96,290Z","rgba(0,0,0,.16)");
+  shape("M-34,50L34,50L36,108C20,132 -20,132 -36,108Z","#d9a07c");
+  if(outfit==="plain"){
+    if(fem)line("M-44,110Q0,150 44,110","rgba(255,255,255,.55)",6);
+    else{shape("M-42,104L0,146L-22,162L-56,112Z",col2);shape("M42,104L0,146L22,162L56,112Z",col2)}
+  } else if(fem){
+    /* sleeveless coat over the dress, gold coins, necklace */
+    shape("M-92,124C-60,150 -40,200 -44,290L-104,290C-100,220 -112,170 -92,124ZM92,124C60,150 40,200 44,290L104,290C100,220 112,170 92,124Z",col2);
+    line("M-70,128C-40,160 -34,210 -36,290M70,128C40,160 34,210 36,290","#f2cd5c",5);
+    line("M-40,112Q0,178 40,112","#f2cd5c",5);for(let i=-3;i<=3;i++)disc(i*11,146-i*i*2.6,6,6,"#f2cd5c");
+    for(let i=0;i<6;i++){disc(-74+i*2,150+i*25,5,5,"#f2cd5c");disc(74-i*2,150+i*25,5,5,"#f2cd5c")}
+  } else {
+    /* wrapped jacket and wide sash */
+    shape("M-40,106L0,214L40,106Z","#f4f1ea");line("M-44,108L6,224M44,108L-6,224","rgba(0,0,0,.28)",9);
+    shape("M-140,214Q0,238 140,214L146,268Q0,292 -146,268Z",col2);
+    line("M-138,232Q0,256 138,232M-142,250Q0,274 142,250","rgba(255,255,255,.35)",4);
+    disc(16,250,22,18,col2);line("M16,262L8,290M24,262L34,290",col2,10);
+    if(outfit==="groom"){for(let i=0;i<5;i++)disc(-78+Math.cos(i*1.257)*13,166+Math.sin(i*1.257)*13,11,11,"#f6e7e9");disc(-78,166,9,9,"#d9a520")}
+  }
+  /* ears and face */
+  for(const m of [-1,1]){disc(80*m,-14,14,21,"#e3ac87");disc(80*m,-14,6,11,"#c98e6c")}
+  shape("M-80,-40C-82,-118 82,-118 80,-40C80,18 62,52 34,72C14,87 -14,87 -34,72C-62,52 -80,18 -80,-40Z",lin(-100,85,"#f5c9a6","#dfa47e"));
+  /* brows and eyes */
+  for(const m of [-1,1]){
+    line(`M${m*14},${-43}Q${m*34},${-55} ${m*54},${-45}`,hair,fem?5:8);
+    if(blink)line(`M${m*19},-22Q${m*33},-15 ${m*47},-22`,"#3a241c",4);
+    else{g.save();const e=new Path2D(`M${m*18},-22Q${m*33},-36 ${m*49},-22Q${m*33},-10 ${m*18},-22Z`);g.fillStyle="#fbf7f2";g.fill(e);g.clip(e);disc(33*m,-22,9,9,"#5a3421");disc(33*m,-22,4.5,4.5,"#140b07");disc(36*m,-26,2.6,2.6,"#fff");g.restore();
+      line(`M${m*18},-22Q${m*33},-37 ${m*50},-23`,"#3a241c",fem?4.5:3)}
+  }
+  line("M3,-20C6,0 14,14 8,20Q0,26 -9,20","#c4875f",4);
+  disc(-48,14,17,10,"rgba(214,92,90,.22)");disc(48,14,17,10,"rgba(214,92,90,.22)");
+  /* beard under the mouth */
+  if(k==="elder"){shape("M-80,-14C-80,30 -60,62 -36,80C-18,126 18,126 36,80C60,62 80,30 80,-14C62,26 40,30 0,28C-40,30 -62,26 -80,-14Z",lin(10,120,"#eef1f3","#b9c0c6"))}
+  if(k==="man")shape("M-78,-6C-70,50 -38,82 0,83C38,82 70,50 78,-6C62,40 38,46 0,44C-38,46 -62,40 -78,-6Z","rgba(60,38,28,.20)");
+  /* mouth */
+  const o=mouth*19;
+  if(o>2){const m=new Path2D(`M-25,42Q0,34 25,42Q${18},${48+o*1.5} 0,${49+o*1.5}Q-18,${48+o*1.5} -25,42Z`);g.save();g.fillStyle="#5d1c22";g.fill(m);g.clip(m);box(-22,37,44,9,3,"#fbf7f2");disc(0,50+o*1.5,15,9,"#c96a6e");g.restore();g.strokeStyle=lip;g.lineWidth=5;g.stroke(m)}
+  else{shape("M-24,43Q-10,35 0,40Q10,35 24,43Q0,47 -24,43Z",lip);shape("M-24,43Q0,47 24,43Q0,60 -24,43Z",fem?"#c96a6e":"#b77269")}
+  if(k==="man")shape("M-33,38Q-14,22 0,31Q14,22 33,38Q14,33 0,38Q-14,33 -33,38Z",hair);
+  if(k==="elder")shape("M-40,44Q-16,20 0,32Q16,20 40,44Q16,35 0,40Q-16,35 -40,44Z","#f2f4f5");
+  /* hair on top */
+  if(fem)shape("M-90,-4C-104,-132 50,-148 80,-82C96,-52 90,-18 90,-4C76,-34 68,-56 56,-70C20,-42 -30,-40 -62,-60C-78,-46 -84,-24 -90,-4Z",lin(-128,-30,hi,hair));
+  else if(k==="man"||k==="boy")shape("M-84,-24C-108,-118 -40,-138 2,-126C50,-148 108,-106 84,-24C78,-52 72,-66 62,-76C30,-66 -20,-74 -44,-90C-64,-74 -76,-56 -84,-24Z",lin(-135,-40,hi,hair));
+  else{for(const m of [-1,1]){g.save();g.scale(m,1);shape("M74,-70C96,-52 94,-20 84,-4C78,-30 72,-44 62,-66Z",hair);g.restore()}
+    line("M-30,-72Q0,-80 30,-72","#c98e6c",3)}
+  if(c.head){
+    if(fem){
+      shape("M-86,-76C-70,-150 70,-150 86,-76C40,-98 -40,-98 -86,-76Z",col2);
+      line("M-84,-78Q0,-104 84,-78","#f2cd5c",7);for(let i=-5;i<=5;i++){const y=-92+i*i*.55;line(`M${i*14},${y}l0,9`,"#f2cd5c",2);disc(i*14,y+14,5,5,"#f2cd5c")}
+    } else {
+      /* jamana: wrapped headcloth with fringe */
+      shape("M-98,-58C-122,-150 -40,-168 0,-160C60,-170 124,-134 98,-58C60,-92 -60,-92 -98,-58Z",col3);
+      line("M-96,-84Q0,-126 96,-92M-84,-112Q0,-152 90,-116M-58,-140Q10,-150 60,-146","rgba(255,255,255,.4)",5);
+      for(let i=0;i<7;i++)line(`M${-90+i*9},${-66-i*3}l-3,${18+i%2*6}`,col3,3);
+      shape("M82,-74C118,-50 112,0 104,34C92,8 96,-30 78,-52Z",col3);
+    }
+  }
+  g.restore();
+}
+function draw(t){
+  let acc=0,seg=null,local=0;
+  for(const x of segments()){seg=x;local=t-acc;if(t<acc+x.d)break;acc+=x.d}
+  const f=seg&&seg.f, cur=f?null:(seg&&seg.l);
+  const playing=!!run;
+  const grd=g.createLinearGradient(0,0,0,1280);const md0=MOODS[S.mood]||MOODS.none;grd.addColorStop(0,md0[1]);grd.addColorStop(1,md0[2]);
+  g.fillStyle=grd;g.fillRect(0,0,720,1280);
+  const n=S.chars.length, idx=Math.max(0,S.chars.findIndex(c=>cur&&c.id===cur.c));
+  const xs=n===1?[360]:n===2?[525,195]:[585,360,135];
+  const glow=g.createRadialGradient(xs[idx],760,20,xs[idx],760,330);glow.addColorStop(0,"rgba(255,215,140,.30)");glow.addColorStop(1,"rgba(255,215,140,0)");g.fillStyle=glow;g.fillRect(0,0,720,1280);
+  g.direction="rtl";g.textAlign="center";g.textBaseline="middle";
+  g.fillStyle="#fff3da";g.font="800 52px "+F;wrap(S.title,640).slice(0,2).forEach((s,i)=>g.fillText(s,360,95+i*70));
+  if(f){drawFx(f,local);g.direction="ltr";g.fillStyle="#9fc7c8";g.font="700 28px "+F;g.fillText(S.page,360,1264);return}
+  const md=cur&&media[cur.id];
+  for(const x of Object.values(media))if(x.v&&(x!==md||!playing)&&!x.v.paused)x.v.pause();
+  if(md){
+    if(md.v){if(playing&&md.v.paused){md.v.currentTime=Math.max(0,local);md.v.play().catch(()=>{})}if(md.v.videoWidth)cover(md.v,md.v.videoWidth,md.v.videoHeight,30,190,660,840,28)}
+    else cover(md.i,md.i.width,md.i.height,30,190,660,840,28);
+    const a=audio[cur.id];if(playing&&a)bars(Math.min(1,(a.env[Math.floor(local/.03)]||0)*1.4),t,1052);
+  }
+  if(!md&&pic){const k=Math.min(360/pic.width,340/pic.height),w=pic.width*k,h=pic.height*k;box(360-w/2-12,400-h/2-12,w+24,h+24,24,"#fff");g.drawImage(pic,360-w/2,400-h/2,w,h)}
+  if(!md)S.chars.forEach((c,i)=>{
+    const active=i===idx, a=cur&&audio[cur.id];
+    let mouth=0;
+    if(playing&&active&&cur){ if(a)mouth=Math.min(1,(a.env[Math.floor(local/.03)]||0)*1.6); else if(local<durOf(cur)-.4)mouth=Math.abs(Math.sin(local*11))*.6 }
+    const s=(n===3?.78:1)*(active?1.06:.92);
+    if(photos[c.id])photoFace(photos[c.id],xs[i],800,(n===3?100:140)*(active?1.06:.92),active&&playing?mouth:0);else person(c,xs[i],732,s,COL[i],mouth,t,active&&playing);
+    g.direction="rtl";g.fillStyle=active?"#ffd98a":"#b9d3d4";g.font="700 32px "+F;g.fillText(c.name,xs[i],1062);
+  });
+  if(cur&&cur.text){g.font="700 40px "+F;const ls=wrap(cur.text,600).slice(0,4),h=ls.length*58+34;
+    box(30,1085,660,h>150?150:h,26,"rgba(255,255,255,.96)");
+    const lh=ls.length>2?34:52; g.font="700 "+(ls.length>2?28:38)+"px "+F;g.fillStyle="#14282b";
+    const ch=Math.min(h,150); ls.forEach((s,i)=>g.fillText(s,360,1085+ch/2+(i-(ls.length-1)/2)*lh))}
+  g.direction="ltr";g.fillStyle="#9fc7c8";g.font="700 28px "+F;g.fillText(S.page,360,1264);
+}
+
+/* action scenes: what he asks for in words becomes a short animated scene */
+const FX={mix:"تێکەڵکردن لە دەوریدا",fly:"فڕێدان بۆ ئاسمان",rain:"باراندن لە سەرەوە",spin:"سووڕانەوە بە دەوری شووشەدا",text:"نووسینی گەورە",steps:"هەنگاو بە هەنگاو",custom:"دیمەنی نوێ"};
+const SHAPES=["circle","slice","berry","leaf","flower","wood","gem","bean"];
+const DEF=[{n:"",c:"#f4c430",s:"circle"},{n:"",c:"#e86a8a",s:"flower"},{n:"",c:"#5aa469",s:"leaf"},{n:"",c:"#e08a1e",s:"gem"}];
+function cleanFx(x){
+  if(!x||!FX[x.type])return null;
+  if(x.type==="steps"||x.type==="custom")return cleanFree(x);
+  const items=(Array.isArray(x.items)?x.items:[]).slice(0,10).map(i=>({n:String(i&&i.n||"").slice(0,24),c:/^#[0-9a-f]{6}$/i.test(i&&i.c)?i.c:"#e9a23b",s:SHAPES.includes(i&&i.s)?i.s:"circle",e:String(i&&i.e||"").slice(0,4)}));
+  return {type:x.type,items:items.length?items:DEF,text:String(x.text||"").slice(0,90),sec:Math.min(30,Math.max(2,+x.sec||4)),when:x.when==="after"?"after":"before"};
+}
+const clamp=v=>Math.max(0,Math.min(1,v)), ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+function item(it,x,y,r,rot){
+  g.save();g.translate(x,y);
+  const im=imgOf(it.n), em=it.e||emojiOf(it.n||"");
+  if(im){const R=r*1.25;g.beginPath();g.arc(0,0,R,0,7);g.save();g.clip();const k=Math.max(2*R/im.width,2*R/im.height);g.drawImage(im,-im.width*k/2,-im.height*k/2,im.width*k,im.height*k);g.restore();g.strokeStyle=it.c;g.lineWidth=5;g.stroke();g.restore();return}
+  if(em){g.rotate(Math.sin(rot)*.3);g.font=Math.round(r*1.9)+"px "+F;g.fillStyle="#fff";g.fillText(em,0,0);g.restore();return}
+  g.rotate(rot);g.fillStyle=it.c;
+  if(it.s==="slice"){disc(0,0,r,r,it.c);disc(0,0,r*.82,r*.82,"#fff6d8");disc(0,0,r*.72,r*.72,it.c);g.strokeStyle="#fff6d8";g.lineWidth=r*.08;for(let i=0;i<6;i++){g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(i*1.047)*r*.75,Math.sin(i*1.047)*r*.75);g.stroke()}}
+  else if(it.s==="berry"){for(const [a,b] of [[-.45,-.2],[.45,-.2],[0,.45],[0,-.55]]){disc(a*r,b*r,r*.48,r*.48,it.c);disc(a*r-r*.14,b*r-r*.16,r*.11,r*.11,"rgba(255,255,255,.55)")}}
+  else if(it.s==="leaf"){g.beginPath();g.moveTo(-r,0);g.quadraticCurveTo(0,-r*.95,r,0);g.quadraticCurveTo(0,r*.95,-r,0);g.fill();g.strokeStyle="rgba(255,255,255,.6)";g.lineWidth=3;g.beginPath();g.moveTo(-r,0);g.lineTo(r*.8,0);g.stroke()}
+  else if(it.s==="flower"){for(let i=0;i<6;i++){const a=i*1.047;disc(Math.cos(a)*r*.55,Math.sin(a)*r*.55,r*.44,r*.44,it.c)}disc(0,0,r*.36,r*.36,"#ffe27a")}
+  else if(it.s==="wood"){box(-r,-r*.38,r*2,r*.76,r*.2,it.c);disc(r*.82,0,r*.18,r*.36,"#d9b48a");box(-r*.6,-r*.12,r,3,1,"rgba(0,0,0,.25)");box(-r*.4,r*.12,r,3,1,"rgba(0,0,0,.25)")}
+  else if(it.s==="gem"){g.beginPath();g.moveTo(0,-r);g.lineTo(r*.85,-r*.2);g.lineTo(r*.5,r);g.lineTo(-r*.5,r);g.lineTo(-r*.85,-r*.2);g.fill();g.fillStyle="rgba(255,255,255,.4)";g.beginPath();g.moveTo(0,-r);g.lineTo(r*.3,0);g.lineTo(-r*.3,0);g.fill()}
+  else if(it.s==="bean"){disc(0,0,r*.62,r,it.c);g.strokeStyle="rgba(0,0,0,.35)";g.lineWidth=4;g.beginPath();g.moveTo(0,-r*.8);g.quadraticCurveTo(r*.25,0,0,r*.8);g.stroke()}
+  else{disc(0,0,r,r,it.c);disc(-r*.3,-r*.3,r*.22,r*.22,"rgba(255,255,255,.5)")}
+  g.restore();
+}
+function label(t,x,y,size,col){g.direction="rtl";g.font="800 "+size+"px "+F;g.fillStyle=col||"#fff3da";g.lineWidth=6;g.strokeStyle="rgba(5,20,22,.75)";g.strokeText(t,x,y);g.fillText(t,x,y)}
+function bottle(x,y,h,rot){
+  g.save();g.translate(x,y);g.rotate(rot);
+  if(pic){const k=Math.min(h*.9/pic.width,h/pic.height),w=pic.width*k,ph=pic.height*k;g.drawImage(pic,-w/2,-ph/2,w,ph)}
+  else{const s=h/340;g.scale(s,s);box(-40,-170,80,70,14,"#d8dde0");box(-22,-108,44,26,4,"#aab3b8");box(-110,-90,220,260,48,lin(-90,170,"#ffd577","#d9861c"));box(-84,-62,26,180,13,"rgba(255,255,255,.35)");box(-62,10,124,66,10,"#fff8e8")}
+  g.restore();
+}
+function drawFx(f,t){
+  if(f.type==="steps")return drawSteps(f,t);
+  if(f.type==="custom")return drawCustom(f,t);
+  const d=f.sec, p=clamp(t/d), n=f.items.length;
+  if(f.type==="mix"){
+    disc(360,830,300,120,"#cfd6d8");disc(360,815,292,108,"#f7f8f6");disc(360,822,225,78,"#e4e9e8");
+    const stir=ease((p-.35)/.55);
+    f.items.forEach((it,i)=>{const drop=ease((p*d-i*.22)/.7), a=i*6.283/n+stir*stir*16, rad=170*(1-.6*stir);
+      const x=360+Math.cos(a)*rad, y=815+Math.sin(a)*rad*.34;
+      item(it,x,y-(1-drop)*720,54,a*stir+i);if(drop>.95&&stir<.35)label(it.n,x,y+78,30)});
+    if(stir>.5){g.save();g.globalAlpha=(stir-.5)*1.6;for(let i=0;i<26;i++){const a=i*2.4+t*4,r=40+(i*37%190);disc(360+Math.cos(a)*r,800+Math.sin(a)*r*.34-(t*60+i*23)%160,7,7,f.items[i%n].c)}g.restore()}
+  } else if(f.type==="fly"){
+    const q=ease((p-.2)/.7);
+    for(let i=0;i<40;i++)disc((i*173)%720,(i*97+q*900)%1080+140,2+i%3,2+i%3,"rgba(255,245,210,.8)");
+    const y=830-q*540;
+    f.items.forEach((it,i)=>{for(let k=1;k<4;k++){const a=i*6.283/n+k;item(it,360+Math.cos(a+t*3)*k*55*q,y+150+k*70*q+Math.sin(a)*30,30-k*5,t*4+i)}});
+    bottle(360,y,360-q*120,Math.sin(q*3.14)*.25+q*6.283);
+  } else if(f.type==="rain"){
+    for(let k=0;k<3;k++)f.items.forEach((it,i)=>{const x=60+((i*233+k*311)%600), y=((t*(260+(i*47)%160)+i*190+k*420)%1150)-40;item(it,x+Math.sin(t*2+i+k)*25,y,38,t*1.5+i+k)});
+    bottle(360,720,400,0);
+  } else if(f.type==="spin"){
+    const grow=ease(p/.3);
+    const pts=f.items.map((it,i)=>{const a=i*6.283/n+t*1.6;return{it,x:360+Math.cos(a)*265*grow,y:700+Math.sin(a)*150*grow,z:Math.sin(a)}});
+    const paint=o=>{item(o.it,o.x,o.y,38+o.z*12,t);label(o.it.n,o.x,o.y+76,28)};
+    pts.filter(o=>o.z<0).forEach(paint);bottle(360,700,420,0);pts.filter(o=>o.z>=0).forEach(paint);
+  } else {
+    g.save();g.translate(360,640);const k=.6+.4*ease(p/.25);g.scale(k,k);g.direction="rtl";g.font="800 64px "+F;
+    const ls=wrap(f.text||S.title,620).slice(0,5);ls.forEach((s,i)=>label(s,0,(i-(ls.length-1)/2)*96,64));g.restore();
+  }
+}
+
+let sample=null;
+(async()=>{try{sample=window.claude?await window.claude.use("sample"):null}catch(e){}})();
+const gap=v=>v>0?[{d:+v}]:[];
+const segments=()=>{const fx=S.fx.map(f=>({f,d:f.sec}));return [...fx.filter(x=>x.f.when==="before"),...gap(S.pre),...S.lines.map(l=>({l,d:durOf(l)})),...gap(S.post),...fx.filter(x=>x.f.when==="after")]};
+function renderFx(){
+  $("fx").replaceChildren(...S.fx.map((f,i)=>el("div",{className:"line"},
+    el("div",{textContent:FX[f.type]+": "+(f.type==="text"?f.text:f.type==="steps"?f.title||f.rows[0]:f.type==="custom"?f.title:f.items.map(x=>x.n).filter(Boolean).join("، "))}),
+    el("div",{className:"row"},
+      el("label",{className:"grow"},"کەی",el("select",{ariaLabel:"کەی",onchange(){f.when=this.value;persist();draw(0)}},el("option",{value:"before",textContent:"پێش قسەکان",selected:f.when==="before"}),el("option",{value:"after",textContent:"دوای قسەکان",selected:f.when==="after"}))),
+      el("label",{className:"grow"},"چەند چرکە",el("input",{type:"number",min:2,max:30,value:f.sec,ariaLabel:"چرکە",onchange(){f.sec=Math.min(30,Math.max(2,+this.value||4));this.value=f.sec;persist()}})),
+      el("button",{textContent:"✕",ariaLabel:"سڕینەوە",onclick(){S.fx.splice(i,1);persist();renderFx();renderScents();draw(0)}})))));
+}
+function addFx(list){const ok=list.map(cleanFx).filter(Boolean);if(!ok.length)return 0;S.fx.push(...ok);S.fx=S.fx.slice(-8);persist();renderFx();loadScents();draw(0);return ok.length}
+function quick(type){
+  if(type==="custom")return say2("«دیمەنی نوێ» بە نووسین دروست دەبێت: بنووسە چیت دەوێت و «ئەنجامی بدە» دابگرە.");
+  if(type==="steps"){const rows=$("task").value.split("\n").map(x=>x.trim()).filter(Boolean);return addFx([{type,title:S.title,rows}])?say2("✓ زیاد کرا."):say2("لە خانەی سەرەوە هەر دێڕێک لە هێڵێکدا بنووسە.")}const items=named();
+  if(type!=="text"&&!items.length)return say2("سەرەتا ناوی شتەکان بنووسە، بە کۆما جیایان بکەرەوە.");
+  addFx([{type,items,text:$("task").value,sec:type==="mix"?5:4}])?say2("✓ زیاد کرا."):say2("نەکرا.")}
+/* names of the things, from the names box or else from what he typed */
+const COLS=["#f4c430","#5b2a6e","#e86a8a","#9a6a3f","#e08a1e","#5aa469","#d9534f","#5b9bd5"];
+const PERF=/عەتر|به‌?رامە|بەرامە|بۆن|شووشە/;
+function named(){
+  let src=$("notes").value.trim();
+  if(!src){const t=$("task").value;if(!/[،,\n:]/.test(t))return [];src=t.includes(":")?t.slice(t.indexOf(":")+1):t}
+  return src.split(/[،,\n؛.]+|\s+و\s+/).map(x=>x.replace(/(بەرامەی|بەرامەکانی|بەرامەکان|بەرامە|به‌رامەی|بنەڕەتی|ناوەڕاست‌?تێ|ناوەڕاست|سەرەتایی|سەرەوە|کۆتایی)/g,"").trim()).filter(x=>x&&x.length<25).slice(0,10).map((n,i)=>({n,c:COLS[i%8],s:SHAPES[(i+1)%8]}));
+}
+/* without the AI: still build something from the typed text */
+function localPlan(task){
+  const items=named();
+  if(items.length&&(PERF.test(task)||items.some(i=>imgOf(i.n)||emojiOf(i.n)))){const mood=/تاڵ/.test(task)?"bitter":/شیرین/.test(task)?"sweet":/فێنک|تازەیی/.test(task)?"fresh":/گەرم|چێو/.test(task)?"warm":"none";
+    return {title:"",mood,scenes:[{type:"mix",items,sec:6},{type:"spin",items,sec:5}],lines:[]};}
+  const rows=task.split(/[\n؛.!؟?]+/).map(x=>x.trim()).filter(Boolean);
+  return {title:"",scenes:[rows.length>1?{type:"steps",title:"",rows,sec:rows.length*1.8+1}:{type:"text",text:task,sec:4}],lines:[]};
+}
+const PLACE=["","سڵاو، ئەمڕۆ باسی چی دەکەین؟","ئەمڕۆ شتێکی نوێ فێر دەبین.","سڵاو، ئەمڕۆ باسی چ عەترێک دەکەین؟","باسی پێرسیۆس، بەرامەکەی تۆرەنج و عەنبەرە."];
+function apply(out){
+  const scenes=(out&&Array.isArray(out.scenes)?out.scenes:[]).filter(x=>cleanFx(x));
+  const added=(out&&Array.isArray(out.lines)?out.lines:[]).slice(0,10).filter(x=>x&&x.text);
+  if(!scenes.length&&!added.length)return false;
+  if($("swap").checked){S.fx=[];S.lines=S.lines.filter(l=>audio[l.id]||media[l.id]);if(out.title){S.title=String(out.title).slice(0,60);$("title").value=S.title}}
+  else if(added.length)S.lines=S.lines.filter(l=>audio[l.id]||media[l.id]||!PLACE.includes(l.text.trim()));
+  added.forEach((x,i)=>S.lines.push({id:Date.now()%1e9+i,c:S.chars[Math.abs(x.who|0)%S.chars.length].id,text:String(x.text).slice(0,160)}));
+  if(MOODS[out.mood]){S.mood=out.mood;$("mood").value=out.mood}
+  addFx(scenes);persist();renderFx();renderLines();loadScents();return true;
+}
+$("ask").onclick=async()=>{
+  const task=$("task").value.trim(); if(!task){say2("سەرەتا بنووسە چی بکات.");return}
+  $("ask").disabled=true;say2("کارەکە دەخوێنمەوە… تا یەک خولەک دەخایەنێت.");
+  let why="";
+  try{
+    if(!sample)throw {code:"unavailable"};
+    const stop=new AbortController(), timer=setTimeout(()=>stop.abort(),60000);
+    const out=await sample.json(`You direct short vertical videos (720x1280 canvas) on ANY subject: teaching maths, poetry, history, art, music, cooking, stories, adverts. The person writes an instruction in Kurdish (Sorani/southern). Reply with JSON only:
+{"title":"short Kurdish title of THIS task","mood":"none|sweet|bitter|fresh|warm (only for perfume or food: how it smells or tastes)","scenes":[...],"lines":[{"who":0,"text":"Kurdish sentence a character says"}],"note":"one short Kurdish sentence about what you could not do, or empty"}
+Scene kinds:
+{"type":"steps","title":"","rows":["one row each, max 9"],"sec":8} rows appear one by one (worked maths, poem verses, recipe steps, history timeline).
+{"type":"custom","title":"","sec":8,"els":[{"k":"emoji|text|circle|rect|line|arrow","v":"emoji or text","x":360,"y":640,"x2":0,"y2":0,"tx":null,"ty":null,"size":80,"c":"#rrggbb","at":0,"spin":0}]} a free animation: each element appears at second "at", may move to tx,ty, may spin (radians per second). x2,y2 only for line/arrow (size = thickness). Keep content between y=280 and y=1050; the title sits at y=210. Use this for anything the other kinds cannot show, with emoji for objects.
+{"type":"mix|fly|rain|spin","items":[{"n":"Kurdish label","c":"#rrggbb","s":"circle|slice|berry|leaf|flower|wood|gem|bean","e":"one emoji that looks like the thing"}],"sec":4} ingredients stirred in a plate / perfume bottle thrown to the sky / falling / orbiting a bottle. Use fly and spin only about perfume.
+{"type":"text","text":"large words","sec":3}
+Every scene may have "when":"before" or "after" the talking. Add "lines" only if the person asks for talking, a lesson or a dialogue; who is the character index among ${S.chars.length}. Check every fact, sum and spelling; do not invent poem verses and attribute them to a real poet, and do not reproduce copyrighted song lyrics or poems.
+If an ingredient is one of these saved names, write it exactly like this: ${JSON.stringify(Object.values(S.lib||{}))}. Use only names and facts from this instruction, never ones from an earlier task.
+Named items: ${JSON.stringify($("notes").value)}
+Instruction: ${JSON.stringify(task)}`,{cache:false,signal:stop.signal});
+    clearTimeout(timer);
+    if(apply(out)){say2("✓ زیاد کرا. «پێشبینین» دابگرە. "+String(out.note||""));$("ask").disabled=false;return}
+    why="empty";
+  }catch(e){why=e&&e.code||"error"}
+  const WHY={unavailable:"ژیری دەستکرد لێرە بەردەست نییە",not_granted:"ڕێگە بە ژیری دەستکرد نەدراوە",rate_limited:"سنووری بەکارهێنانی ژیری دەستکرد پڕ بووە",cancelled:"ژیری دەستکرد وەڵامی نەدایەوە"};
+  apply(localPlan(task));
+  say2((WHY[why]||"ژیری دەستکرد کاری نەکرد ("+why+")")+"، بۆیە دیمەنێکی سادەم لە نووسینەکەت دروست کرد. «پێشبینین» دابگرە.");
+  $("ask").disabled=false;
+};
+const say2=t=>$("askMsg").textContent=t;
+$("quick").replaceChildren(...Object.entries(FX).map(([k,t])=>el("button",{textContent:"+ "+t,onclick:()=>quick(k)})));
+
+/* ---------- playback and export ---------- */
+let run=null, out=null;
+function chain(src,a,dest){
+  let node=src;
+  if($("clean").checked){
+    const hp=ac().createBiquadFilter();hp.type="highpass";hp.frequency.value=90;
+    const cp=ac().createDynamicsCompressor();cp.threshold.value=-22;cp.ratio.value=3;
+    const gn=ac().createGain();gn.gain.value=Math.min(4,.85/Math.max(a.peak,.05));
+    node.connect(hp);hp.connect(gn);gn.connect(cp);node=cp;
+  }
+  node.connect(dest);
+}
+function hearOne(id){stopAll();ac().resume();const a=voiced(id,voiceOf(S.lines.find(l=>l.id===id)));const s=ac().createBufferSource();s.buffer=a.buf;chain(s,a,ac().destination);s.start(0,a.start,a.dur);run={srcs:[s],single:true};s.onended=()=>{if(run&&run.srcs[0]===s){run=null}}}
+function stopAll(){if(!run)return;const r=run;run=null;r.srcs.forEach(s=>{try{s.stop()}catch(e){}});cancelAnimationFrame(r.raf);if(r.mr){r.cancel=true;r.mr.stop()}$("bar").value=0;busy(false);draw(0)}
+function busy(b){$("make").disabled=b;$("play").disabled=b}
+async function play(exporting){
+  stopAll(); if(!S.lines.length&&!S.fx.length){say("سەرەتا ڕستەیەک زیاد بکە.");return}
+  if(recorder)return;
+  await ac().resume(); await (document.fonts&&document.fonts.load('700 40px "Vazirmatn"').catch(()=>{}));
+  if(S.lines.some(l=>audio[l.id]&&voiceOf(l)!=="own")){say("دەنگەکان دەگۆڕدرێن… چەند چرکەیەک چاوەڕێ بکە.");await new Promise(r=>setTimeout(r,60))}
+  const snd={};for(const l of S.lines)if(audio[l.id])snd[l.id]=voiced(l.id,voiceOf(l));
+  const segs=segments(), total=segs.reduce((s,x)=>s+x.d,0);
+  const r={srcs:[],raf:0}; let dest=null, stream=null;
+  if(exporting){
+    if(!window.MediaRecorder||!cv.captureStream){say("ئەم وێبگەڕە ناتوانێت ڤیدیۆ دروست بکات. Chrome تاقی بکەرەوە.");return}
+    dest=ac().createMediaStreamDestination();
+    const quiet=ac().createConstantSource();quiet.offset.value=0;quiet.connect(dest);quiet.start();r.srcs.push(quiet);
+    stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+  }
+  const mus=await musicFor(total);
+  const t0=ac().currentTime+.15;let at=t0;
+  if(mus){const m=musicSource(mus,total,dest);m.start(t0);m.stop(t0+total);r.srcs.push(m)}
+  for(const x of segs){const l=x.l,a=l&&snd[l.id];if(a){const s=ac().createBufferSource();s.buffer=a.buf;chain(s,a,ac().destination);if(dest)chain(s,a,dest);s.start(at,a.start,a.dur);r.srcs.push(s)}at+=x.d}
+  run=r; busy(true); $("save").hidden=true;
+  if(exporting){
+    const type=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(m=>MediaRecorder.isTypeSupported(m));
+    const chunks=[];r.mr=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:5e6}:{});
+    r.mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+    r.mr.onstop=()=>{if(r.cancel)return;const mime=r.mr.mimeType||type||"video/webm";out={blob:new Blob(chunks,{type:mime}),name:"video_studio."+(mime.includes("mp4")?"mp4":"webm")};$("save").hidden=!canSave();say(canSave()?"ڤیدیۆکە ئامادەیە؛ «دابەزاندن» دابگرە.":"ڤیدیۆکە دروست بوو، بەڵام لێرە دابەزاندن بەردەست نییە. لە وێبگەڕی کۆمپیوتەر بیکەرەوە.")};
+    r.mr.start(500); say("ڤیدیۆکە دروست دەکرێت… ئەم پەڕەیە مەجووڵێنە تا تەواو دەبێت.");
+  } else say("");
+  const tick=()=>{if(run!==r)return;const t=Math.max(0,ac().currentTime-t0);draw(Math.min(t,total-.01));$("bar").value=t/total;
+    if(t>=total+.2){run=null;busy(false);if(r.mr)r.mr.stop();r.srcs.forEach(s=>{try{s.stop()}catch(e){}});return}
+    r.raf=requestAnimationFrame(tick)};
+  tick();
+}
+$("play").onclick=()=>play(false);$("make").onclick=()=>play(true);$("stop").onclick=stopAll;
+let downloads=null;
+const canSave=()=>!!downloads||!window.claude;
+(async()=>{try{downloads=window.claude?await window.claude.use("downloads"):null}catch(e){}if(canSave()&&out)$("save").hidden=false})();
+$("save").onclick=async()=>{try{await saveFile(out.name,out.blob);say("پاشەکەوت کرا.")}catch(e){say(e.code==="declined"?"دابەزاندن هەڵوەشایەوە.":"دابەزاندن لێرە نەکرا. لە وێبگەڕی کۆمپیوتەر تاقی بکەرەوە.")}};
+
+renderAll();renderFx();loadScents();
+async function restore(){const bp=await load("pic");if(bp){try{pic=await imgFrom(bp)}catch(e){}}for(const l of S.lines){const b=await load(l.id);if(b){try{await setAudio(l.id,b)}catch(e){}}const m=await load("m"+l.id);if(m){try{await setMedia(l.id,m)}catch(e){}}}for(const c of S.chars){const p=await load("p"+c.id);if(p){try{await setPhoto(c.id,p)}catch(e){}}}renderChars();renderLines();draw(0)}
+restore();
+/* project file: settings plus everything kept in this browser */
+const toData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+const fromData=u=>{const m=/^data:([^,]*?);base64,(.*)$/s.exec(u);if(!m)throw 0;const bin=atob(m[2]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:m[1]})};
+const projectKeys=()=>["pic",...S.lines.flatMap(l=>[l.id,"m"+l.id]),...S.chars.map(c=>"p"+c.id),...Object.keys(S.lib||{}).map(k=>"s"+k)];
+async function saveFile(filename,blob){
+  if(downloads)return downloads.save({filename,data:blob});
+  if(window.claude)throw {code:"unavailable"};
+  const a=el("a",{href:URL.createObjectURL(blob),download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+$("export").onclick=async()=>{const say3=t=>$("pmsg").textContent=t;say3("کۆدەکرێتەوە…");
+  try{const files={};for(const k of projectKeys()){const b=await load(k);if(b)files[k]={t:typeof k,d:await toData(b)}}
+    await saveFile("studio_project.json",new Blob([JSON.stringify({app:"studio",S,files})],{type:"application/json"}));say3("✓ پاشەکەوت کرا: studio_project.json")}
+  catch(e){say3("پاشەکەوت نەکرا. لە وێبگەڕی Chrome تاقی بکەرەوە.")}};
+$("import").onclick=()=>picker(".json,application/json",async f=>{const say3=t=>$("pmsg").textContent=t;
+  try{const p=JSON.parse(await f.text());if(p.app!=="studio"||!p.S||!Array.isArray(p.S.lines)||!Array.isArray(p.S.chars)||!p.S.chars.length)throw 0;
+    stopAll();say3("دەهێنرێتەوە…");
+    for(const [k,v] of Object.entries(p.files||{}))await store(v.t==="number"?+k:k,fromData(v.d));
+    const lib={...(S.lib||{}),...(p.S.lib||{})};
+    S={...S,...p.S,lib,dict:Array.isArray(p.S.dict)?p.S.dict:[],fx:(Array.isArray(p.S.fx)?p.S.fx:[]).map(cleanFx).filter(Boolean)};persist();
+    for(const o of [audio,media,photos,scentImg])for(const k in o)delete o[k];pic=null;
+    refreshForm();renderAll();renderFx();await loadScents();await restore();say3("✓ پڕۆژەکە هێنرایەوە.")}
+  catch(e){say3("ئەم فایلە نەکرایەوە. دەبێت studio_project.json بێت.")}});
+document.fonts&&document.fonts.ready.then(()=>draw(0));
+</script>
+
+</body>
+</html>
