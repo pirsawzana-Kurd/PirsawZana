@@ -643,7 +643,7 @@ function drawFx(f,t){
   } else if(f.type==="spin"){
     const grow=ease(p/.3);
     const pts=f.items.map((it,i)=>{const a=i*6.283/n+t*1.6;return{it,x:360+Math.cos(a)*275*grow,y:720+Math.sin(a)*225*grow,z:Math.sin(a)}});
-    const paint=o=>{item(o.it,o.x,o.y,38+o.z*12,t);label(o.it.n,Math.max(125,Math.min(595,o.x)),o.z<-.6?o.y-92:o.y+96,28)};
+    const paint=o=>{item(o.it,o.x,o.y,38+o.z*12,t);label(o.it.n,Math.max(125,Math.min(595,o.x)),o.z<-.6?o.y-(38+o.z*12)*1.7-24:o.y+(38+o.z*12)*1.7+24,28)};
     pts.filter(o=>o.z<0).forEach(paint);bottle(360,720,300,0);pts.filter(o=>o.z>=0).forEach(paint);
   } else {
     g.save();g.translate(360,640);const k=.6+.4*ease(p/.25);g.scale(k,k);g.direction="rtl";g.font="800 64px "+F;
