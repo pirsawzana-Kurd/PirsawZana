@@ -90,6 +90,7 @@ progress{width:100%;accent-color:var(--acc)}
    <h2>کارێک بە ئەپەکە بڵێ</h2>
    <label id="askBox">بنووسە چی بکات<textarea id="task" placeholder="بۆ نموونە: ٧×٨ بۆ منداڵان فێر بکە · چێشتی دۆڵمە هەنگاو بە هەنگاو · مێژووی نەورۆز بە کورتی"></textarea></label>
    <label>ناوی شتەکان بۆ دوگمەکان (ئارەزوومەندانە، بە کۆما)<input id="notes" placeholder="تۆرەنج، مێوژە ڕەشە، عەنبەر"></label>
+   <label>عەتری ئامادە<select id="perfume"></select></label>
    <label class="chk"><input type="checkbox" id="swap" checked> کاری نوێ: دیمەن و ڕستە کۆنە بێدەنگەکان لاببە</label>
    <label class="chk"><input type="checkbox" id="talk"> ڕستەی قسەکردنیش بنووسە</label>
    <button class="pri" id="ask">✨ ئەنجامی بدە</button>
@@ -281,6 +282,23 @@ $("presets").replaceChildren(...Object.keys(PRESETS).map(k=>el("button",{textCon
 const MOODS={none:["ئاسایی","#12464a","#08191c"],sweet:["شیرین","#7a2c56","#2a0d24"],bitter:["تاڵ","#3b3a1c","#12130a"],fresh:["تازە و فێنک","#12577a","#061c2e"],warm:["گەرم و چێوی","#6e3514","#211006"]};
 const EMOJI=[["لیمۆ","🍋"],["تۆرەنج","🍋"],["پرتەقاڵ","🍊"],["ماندارین","🍊"],["گریپ","🍊"],["سێو","🍎"],["هەنار","🍎"],["هەرمێ","🍐"],["قۆخ","🍑"],["تووفڕەنگی","🍓"],["گێلاس","🍒"],["ترێ","🍇"],["مێوژ","🍇"],["ئەناناس","🍍"],["مانگۆ","🥭"],["گوێزی هیند","🥥"],["گوڵاو","🌹"],["گوڵەباخ","🌹"],["گوڵ","🌸"],["یاسەمین","🌼"],["وانیلا","🍦"],["هەنگوین","🍯"],["چوکلێت","🍫"],["شۆکۆلات","🍫"],["کاکاو","🍫"],["قاوە","☕"],["دارچین","🟤"],["بیبەر","🌶️"],["نەعنا","🌿"],["پوونە","🌿"],["سوزنە","🌿"],["گەڵا","🍃"],["چێو","🪵"],["سەندەل","🪵"],["دار","🪵"],["عوود","🪵"],["تووتن","🍂"],["تەنباک","🍂"],["دەریا","🌊"],["ئاو","💧"],["عەنبەر","🟠"],["مسک","🤍"],["شەکر","🍬"],["کارامێل","🍮"]];
 const emojiOf=n=>(EMOJI.find(([w])=>n.includes(w))||[])[1]||"";
+/* perfumes built into the app: name, top, middle, base (as he gave them) */
+const PERFUMES=[
+["پێرسیۆس","گریپ فرووت، تۆرەنج، مێوژە ڕەشە","سوزنە شوانە، گوڵی شەمعدانی، ماندارینی سەوز، ڤێتیڤەر","چێوی وشک، عەنبەر، چێوی کەشمیر","none"],
+["ساکریفەیس","ئاو، یاس","وانیلا، شکۆفەی پرتەقاڵ، مسک، عەنبەر","","sweet"],
+["تۆم فۆرد تۆسکان لێدەر","تووترک، زەعفەران، هەزوە","یاس، کۆندۆر","چەرم، چێو، عەنبەر","warm"],
+["تۆم فۆرد ڤانێلا سێکس","بادامی تاڵ","وانیلا، گوڵ","وانیلا، دانەی تۆنکا، سەندەل","sweet"],
+["تۆم فۆرد میر میستێر","","مسک، وانیلا، سەندەلی سپی، موڕ","","warm"],
+["ئەنجڵز شەیر","کۆنیاک، دارچین","دانەی تۆنکا، پرالین","وانیلا، چێوی بەڕوو، سەندەل","sweet"],
+["ئیلیکسیر ئەنجلیک","","کۆنیاک، بەڕوو، تۆنکا، دارچین، سەندەلی سپی، وانیلا، بادامی برژاو","","warm"],
+["مان ئینتنسیڤ","سێوی سەوز، پرتەقاڵ، ماندارین، نارنج","پەردەعەروسی، ئاوی دەریا، چا، هێل","ڤێتیڤەر، مسکی سپی، بەڕوو، سەندەل","fresh"],
+["ئێریس پوور فام","هەنار، لیمۆی ترش، نارنج","گوڵی شەمعدانی، یاس، شکۆفەی لیمۆ","چێوی سێدر، سەندەل، مسک","fresh"],
+["وینچێستەر بلاک لێجن","تۆرەنجی ئیتالیایی، لاڤێندەر","سەروی سپی","شەوەکەی بەڕوو","fresh"],
+["ڤێرساچی برایت کریستاڵ","هەنار، گریپ فرووت","گوڵە بزن، ماگنۆلیا، لۆلۆ پەڕپەڕ","مسک، کارەبا، چێوی ماهۆن","fresh"],
+["ئیڤ ڕۆشێ کۆم ئوین ئێڤیدانس","گەڵای وەنەوشە، شکۆفە","سۆسەن","سێدر، بەرد، مسک","fresh"],
+["لالیک ئانکر نوار","سەرو","ڤێتیڤەر","چێوی کەشمیر، مسک","warm"]];
+/* pictures shipped with the app, in the scents folder: {"name":"file.jpg"} */
+const SHARED={};
 const scentImg={};
 /* one picture per scent name, kept for every later perfume; spelling variants match */
 const key=n=>String(n||"").replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/ێ/g,"ی").replace(/ڕ/g,"ر").replace(/ڵ/g,"ل").replace(/[\u200c\s]/g,"").replace(/ەی/g,"ە");
@@ -294,7 +312,7 @@ function renderScents(){
   $("scents").replaceChildren(...(names.length?[el("p",{className:"note",textContent:"ئەم بەرامانە هێشتا وێنەی خۆتیان نییە:"})]:[]),...names.map(n=>el("div",{className:"row"},el("span",{className:"grow",textContent:emojiOf(n)+" "+n}),
     el("button",{textContent:"وێنە دابنێ",onclick:()=>picker("image/*",f=>saveScent(n,f))}))));
 }
-async function loadScents(){for(const k of Object.keys(S.lib||{}))if(!scentImg[k]){const x=await load("s"+k);if(x){try{scentImg[k]=await imgFrom(x)}catch(e){}}}renderScents();draw(0)}
+async function loadScents(){for(const [n,file] of Object.entries(SHARED)){const k=key(n);if(!scentImg[k]&&!(S.lib||{})[k]){try{const im=new Image();await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;im.src="scents/"+file});scentImg[k]=im}catch(e){}}}for(const k of Object.keys(S.lib||{}))if(!scentImg[k]){const x=await load("s"+k);if(x){try{scentImg[k]=await imgFrom(x)}catch(e){}}}renderScents();draw(0)}
 /* his own photos and clips: shown as they are, never altered; and background music */
 const photos={}, media={};
 function imgFrom(blob){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(blob)})}
@@ -398,6 +416,11 @@ for(const k of ["pre","post"]){$(k).value=S[k]||0;$(k).oninput=e=>{S[k]=Math.max
 $("mood").replaceChildren(...Object.entries(MOODS).map(([v,a])=>el("option",{value:v,textContent:a[0],selected:v===(S.mood||"none")})));
 $("mood").onchange=e=>{S.mood=e.target.value;persist();draw(0)};
 const refreshForm=()=>{for(const k of ["pre","post"])$(k).value=S[k]||0;$("mood").value=S.mood||"none";$("music").value=S.music&&S.music!=="file"?S.music:"none";$("mvol").value=S.mvol||.2;$("title").value=S.title;$("page").value=S.page;$("clean").checked=S.clean};
+$("perfume").replaceChildren(el("option",{value:"",textContent:"— عەترێک هەڵبژێرە —"}),...PERFUMES.map((p,i)=>el("option",{value:i,textContent:p[0]})));
+$("perfume").onchange=e=>{const p=PERFUMES[e.target.value];if(!p||e.target.value==="")return;
+  const stage=["سەرەتایی","ناوەڕاست","بنەڕەتی"], filled=[1,2,3].filter(i=>p[i]);
+  const scenes=filled.map(i=>({type:"spin",sec:5,title:filled.length>1?"بەرامەی "+stage[i-1]:"بەرامەکان",items:p[i].split("،").map((n,k)=>({n:n.trim(),c:COLS[k%8],s:SHAPES[(k+1)%8]}))}));
+  apply({title:p[0],mood:p[4],scenes});say2("✓ «"+p[0]+"» دانرا. «پێشبینین» دابگرە.");e.target.value="";pic=null;store("pic");$("img").value="";draw(0)};
 const chosen=new Set();
 $("roles").replaceChildren(...Object.keys(ROLES).map(n=>{const b=el("button",{textContent:n,onclick(){if(chosen.has(n))chosen.delete(n);else if(chosen.size<MAXC)chosen.add(n);else return say("زۆرترین پێنج کەسە.");const on=chosen.has(n);b.setAttribute("aria-pressed",on);b.className=on?"pri":""}});b.setAttribute("aria-pressed","false");return b}));
 $("useRoles").onclick=()=>{setCast([...chosen])?say("✓ کەسەکان دانران."):say("سەرەتا کەسێک هەڵبژێرە.")};
@@ -570,7 +593,7 @@ function cleanFx(x){
   if(!x||!FX[x.type])return null;
   if(x.type==="steps"||x.type==="custom")return cleanFree(x);
   const items=(Array.isArray(x.items)?x.items:[]).slice(0,10).map(i=>({n:String(i&&i.n||"").slice(0,24),c:/^#[0-9a-f]{6}$/i.test(i&&i.c)?i.c:"#e9a23b",s:SHAPES.includes(i&&i.s)?i.s:"circle",e:String(i&&i.e||"").slice(0,4)}));
-  return {type:x.type,items:items.length?items:DEF,text:String(x.text||"").slice(0,90),sec:Math.min(30,Math.max(2,+x.sec||4)),when:x.when==="after"?"after":"before"};
+  return {type:x.type,title:String(x.title||"").slice(0,40),items:items.length?items:DEF,text:String(x.text||"").slice(0,90),sec:Math.min(30,Math.max(2,+x.sec||4)),when:x.when==="after"?"after":"before"};
 }
 const clamp=v=>Math.max(0,Math.min(1,v)), ease=v=>{v=clamp(v);return v*v*(3-2*v)};
 function item(it,x,y,r,rot){
@@ -600,6 +623,7 @@ function drawFx(f,t){
   if(f.type==="steps")return drawSteps(f,t);
   if(f.type==="custom")return drawCustom(f,t);
   const d=f.sec, p=clamp(t/d), n=f.items.length;
+  if(f.title&&(f.type==="spin"||f.type==="mix"||f.type==="fly"||f.type==="rain"))label(f.title,360,300,46,"#ffd98a");
   if(f.type==="mix"){
     disc(360,830,300,120,"#cfd6d8");disc(360,815,292,108,"#f7f8f6");disc(360,822,225,78,"#e4e9e8");
     const stir=ease((p-.35)/.55);
@@ -619,7 +643,7 @@ function drawFx(f,t){
   } else if(f.type==="spin"){
     const grow=ease(p/.3);
     const pts=f.items.map((it,i)=>{const a=i*6.283/n+t*1.6;return{it,x:360+Math.cos(a)*275*grow,y:720+Math.sin(a)*225*grow,z:Math.sin(a)}});
-    const paint=o=>{item(o.it,o.x,o.y,38+o.z*12,t);label(o.it.n,o.x,o.y+76,28)};
+    const paint=o=>{item(o.it,o.x,o.y,38+o.z*12,t);label(o.it.n,Math.max(125,Math.min(595,o.x)),o.z<-.6?o.y-72:o.y+76,28)};
     pts.filter(o=>o.z<0).forEach(paint);bottle(360,720,300,0);pts.filter(o=>o.z>=0).forEach(paint);
   } else {
     g.save();g.translate(360,640);const k=.6+.4*ease(p/.25);g.scale(k,k);g.direction="rtl";g.font="800 64px "+F;
@@ -633,7 +657,7 @@ const gap=v=>v>0?[{d:+v}]:[];
 const segments=()=>{const fx=S.fx.map(f=>({f,d:f.sec}));return [...fx.filter(x=>x.f.when==="before"),...gap(S.pre),...S.lines.map(l=>({l,d:durOf(l)})),...gap(S.post),...fx.filter(x=>x.f.when==="after")]};
 function renderFx(){
   $("fx").replaceChildren(...S.fx.map((f,i)=>el("div",{className:"line"},
-    el("div",{textContent:FX[f.type]+": "+(f.type==="text"?f.text:f.type==="steps"?f.title||f.rows[0]:f.type==="custom"?f.title:f.items.map(x=>x.n).filter(Boolean).join("، "))}),
+    el("div",{textContent:(f.title&&f.items&&f.items.length?f.title+" · ":"")+FX[f.type]+": "+(f.type==="text"?f.text:f.type==="steps"?f.title||f.rows[0]:f.type==="custom"?f.title:f.items.map(x=>x.n).filter(Boolean).join("، "))}),
     el("div",{className:"row"},
       el("label",{className:"grow"},"کەی",el("select",{ariaLabel:"کەی",onchange(){f.when=this.value;persist();draw(0)}},el("option",{value:"before",textContent:"پێش قسەکان",selected:f.when==="before"}),el("option",{value:"after",textContent:"دوای قسەکان",selected:f.when==="after"}))),
       el("label",{className:"grow"},"چەند چرکە",el("input",{type:"number",min:2,max:30,value:f.sec,ariaLabel:"چرکە",onchange(){f.sec=Math.min(30,Math.max(2,+this.value||4));this.value=f.sec;persist()}})),
