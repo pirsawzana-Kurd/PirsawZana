@@ -68,6 +68,9 @@ progress{width:100%;accent-color:var(--acc)}
    <p class="note" id="pmsg" role="status">بۆ گواستنەوە بۆ مۆبایل یا وێبگەڕێکی تر: لێرە پاشەکەوتی بکە و لەوێ بیهێنەوە.</p>
    <button id="fresh">🗒 پڕۆژەی نوێ (ڕستە و دیمەنەکان پاک بکە)</button>
    <div class="row" id="presets"></div>
+   <p class="note">کەسەکان هەڵبژێرە (تا پێنج)، پاشان «دایانبنێ» دابگرە.</p>
+   <div class="row" id="roles"></div>
+   <button id="useRoles">✓ دایانبنێ</button>
    <div id="chars" class="stack"></div>
    <button id="addChar">+ کەسایەتی تر</button>
    <label>وێنە لە ناوەڕاست (ئارەزوومەندانە، بۆ نموونە وێنەی بابەتەکە)<input type="file" id="img" accept="image/*"></label>
@@ -116,8 +119,27 @@ progress{width:100%;accent-color:var(--acc)}
 <script>
 const $=id=>document.getElementById(id), cv=$("cv"), g=cv.getContext("2d");
 const KINDS={man:"پیاو",woman:"ژن",girl:"کچ",boy:"کوڕ",elder:"پیرەمێرد"};
-const OUTFITS={plain:"جلی ئاسایی",kurd:"جلی کوردی",bride:"جلی بووک",groom:"جلی زاوا"};
-const LOOK={plain:[null,"#f4f1ea","#2b2b2b"],kurd:[null,"#2f7d5c","#1f1f24"],bride:["#c8102e","#d9a520","#ffffff"],groom:["#2f4a6d","#b3202a","#1f1f24"]};
+const OUTFITS={plain:"جلی ئاسایی",kurd:"جلی کوردی",bride:"جلی بووک",groom:"جلی زاوا",doctor:"چاکەتی پزیشک",seller:"بەروانکەی دوکاندار",teacher:"جلی مامۆستا",student:"جلی قوتابی"};
+const LOOK={plain:[null,"#f4f1ea","#2b2b2b"],kurd:[null,"#2f7d5c","#1f1f24"],bride:["#c8102e","#d9a520","#ffffff"],groom:["#2f4a6d","#b3202a","#1f1f24"],doctor:["#f5f7f8","#5b9bd5","#2b2b2b"],seller:["#e7e1d6","#7a4a2b","#2b2b2b"],teacher:["#3d4f63","#f4f1ea","#2b2b2b"],student:["#3f7fbf","#e9a23b","#2b2b2b"]};
+/* ready-made people: kind, clothes, voice */
+const ROLES={"باوک":["man","kurd","own","#6b5b45"],"دایک":["woman","kurd","woman","#7b3f6b"],"منداڵ":["boy","plain","child","#4f9a6a"],"کچ":["girl","plain","child","#d9606e"],"کوڕ":["boy","plain","child","#3f6fa8"],"ژن":["woman","kurd","woman","#b83a4b"],"مێرد":["man","kurd","own","#3d5a45"],"هاوڕێ (کوڕ)":["man","plain","man","#356b7a"],"هاوڕێ (کچ)":["woman","plain","woman","#8a4fa0"],"هاوسێ":["man","kurd","man","#7a6a3a"],"باپیر":["elder","kurd","old","#5a5348"],"قوتابی":["girl","student","child",""],"مامۆستا":["woman","teacher","woman",""],"پزیشک":["man","doctor","man",""],"عەترفرۆش":["man","seller","own",""],"دوکاندار":["man","seller","man",""],"بووک":["woman","bride","woman",""],"زاوا":["man","groom","own",""]};
+const MAXC=5;
+function setCast(names){
+  const list=[...new Set(names)].filter(n=>ROLES[n]).slice(0,MAXC);if(!list.length)return false;
+  let id=S.chars.reduce((m,c)=>Math.max(m,c.id),0);
+  const next=list.map(name=>{const old=S.chars.find(c=>c.name===name);if(old)return old;const [kind,outfit,voice,col]=ROLES[name];return {id:++id,name,kind,outfit,voice,head:outfit==="kurd"||outfit==="bride"||outfit==="groom",...(col?{col}:{})}});
+  S.chars.filter(c=>!next.includes(c)).forEach(c=>{delete photos[c.id];store("p"+c.id)});
+  const old=S.chars;S.chars=next;S.lines.forEach(l=>{if(!next.some(c=>c.id===l.c)){const i=old.findIndex(c=>c.id===l.c);l.c=next[Math.max(0,i)%next.length].id}});
+  persist();renderChars();renderLines();draw(0);return true;
+}
+/* people named in what he typed */
+const ALIAS={"هاوڕێ":"هاوڕێ (کوڕ)","ڕەفێق":"هاوڕێ (کوڕ)","دۆست":"هاوڕێ (کچ)","دۆس":"هاوڕێ (کچ)","کۆڕ":"کوڕ","دکتۆر":"پزیشک","پزشک":"پزیشک","جیران":"هاوسێ","داوا":null};
+function castIn(t){
+  const words=t.replace(/[،,.:؛!؟?]/g," ").split(/\s+/),out=[];
+  const forms=w=>[w,w.replace(/(ێک|ێ|ەکە|ەکان|ان|یش)$/,""),w.replace(/و$/,"")];
+  for(const w of words){const hit=forms(w).map(f=>ALIAS[f]||(ROLES[f]?f:null)).find(Boolean);if(hit&&!out.includes(hit))out.push(hit)}
+  return out;
+}
 const PRESETS={"باوک و کچ":[["باوک","man","kurd","own",{col:"#6b5b45"}],["کچ","girl","kurd","child",{col:"#d9606e"}]],
  "برا و خوشک":[["برا","boy","kurd","own",{col:"#3f6fa8"}],["خوشک","girl","kurd","woman",{col:"#8a4fa0"}]],
  "بووک و زاوا":[["زاوا","man","groom","own",{}],["بووک","woman","bride","woman",{}]]};
@@ -126,7 +148,7 @@ function preset(k){
   S.chars=PRESETS[k].map(([name,kind,outfit,voice,extra],i)=>({id:i+1,name,kind,outfit,voice,head:outfit!=="plain",...extra}));
   S.lines.forEach(l=>{if(!S.chars.some(c=>c.id===l.c))l.c=1});persist();renderAll();
 }
-const COL=["#e9a23b","#d9606e","#5b9bd5"];
+const COL=["#e9a23b","#d9606e","#5b9bd5","#5aa469","#9b6fd0"];
 let S={title:"ڤیدیۆی من",page:"",clean:true,
  chars:[{id:1,name:"ئاراس",kind:"man"},{id:2,name:"هێلین",kind:"woman"}],
  lines:[{id:1,c:1,text:"سڵاو، ئەمڕۆ باسی چی دەکەین؟"},{id:2,c:2,text:"ئەمڕۆ شتێکی نوێ فێر دەبین."}],
@@ -226,7 +248,7 @@ function renderChars(){
       el("div",{className:"row"},grow(kind),grow(outfit),grow(vo)),
       el("div",{className:"row"},el("button",{textContent:photos[c.id]?"🖼 عەکسەکە لابە":"🖼 عەکسی خۆم دابنێ",onclick(){if(photos[c.id]){delete photos[c.id];store("p"+c.id);renderChars();draw(0)}else picker("image/*",async f=>{await setPhoto(c.id,f,true);renderChars()})}})),
       el("div",{className:"row"},colour("col","جل",def[0]||COL[i]),colour("col2","کەوا / پشتێن",def[1]),colour("col3","سەرپۆش",def[2]),head))}));
-  $("addChar").disabled=S.chars.length>=3;
+  $("addChar").disabled=S.chars.length>=MAXC;
 }
 let recorder=null, recId=null, micFail=false; const status={};
 function renderLines(){
@@ -376,6 +398,9 @@ for(const k of ["pre","post"]){$(k).value=S[k]||0;$(k).oninput=e=>{S[k]=Math.max
 $("mood").replaceChildren(...Object.entries(MOODS).map(([v,a])=>el("option",{value:v,textContent:a[0],selected:v===(S.mood||"none")})));
 $("mood").onchange=e=>{S.mood=e.target.value;persist();draw(0)};
 const refreshForm=()=>{for(const k of ["pre","post"])$(k).value=S[k]||0;$("mood").value=S.mood||"none";$("music").value=S.music&&S.music!=="file"?S.music:"none";$("mvol").value=S.mvol||.2;$("title").value=S.title;$("page").value=S.page;$("clean").checked=S.clean};
+const chosen=new Set();
+$("roles").replaceChildren(...Object.keys(ROLES).map(n=>{const b=el("button",{textContent:n,onclick(){if(chosen.has(n))chosen.delete(n);else if(chosen.size<MAXC)chosen.add(n);else return say("زۆرترین پێنج کەسە.");const on=chosen.has(n);b.setAttribute("aria-pressed",on);b.className=on?"pri":""}});b.setAttribute("aria-pressed","false");return b}));
+$("useRoles").onclick=()=>{setCast([...chosen])?say("✓ کەسەکان دانران."):say("سەرەتا کەسێک هەڵبژێرە.")};
 $("title").value=S.title;$("page").value=S.page;$("clean").checked=S.clean;
 $("title").oninput=e=>{S.title=e.target.value;persist();draw(0)};
 $("page").oninput=e=>{S.page=e.target.value;persist();draw(0)};
@@ -434,7 +459,16 @@ function person(c,x,y,s,col,mouth,t,active){
   shape("M-150,290C-148,160 -110,122 -40,106L40,106C110,122 148,160 150,290Z",col);
   shape("M-150,290C-148,160 -110,122 -40,106C-90,150 -100,210 -96,290Z","rgba(0,0,0,.16)");
   shape("M-34,50L34,50L36,108C20,132 -20,132 -36,108Z","#d9a07c");
-  if(outfit==="plain"){
+  if(outfit==="doctor"){
+    shape("M-46,106L0,196L46,106Z",col2);line("M-48,108L-4,210L-4,290M48,108L4,210",  "#b9c4ca",7);
+    line("M-62,124Q-70,214 -30,228M62,124Q70,214 34,222","#33424a",7);disc(-30,230,14,14,"#8d9aa2");box(62,196,44,10,3,col2);
+  } else if(outfit==="seller"){
+    line("M-44,110L-66,176M44,110L66,176",col2,12);shape("M-78,172L78,172L96,290L-96,290Z",col2);box(-44,222,88,40,8,"rgba(255,255,255,.18)");
+  } else if(outfit==="teacher"){
+    shape("M-40,106L0,190L40,106Z",col2);line("M-42,108L0,194L42,108","rgba(0,0,0,.3)",10);disc(0,218,6,6,col2);disc(0,250,6,6,col2);
+  } else if(outfit==="student"){
+    line("M-86,128Q-100,210 -84,290M86,128Q100,210 84,290",col2,24);shape("M-42,104L0,140L42,104Z","#f4f1ea");
+  } else if(outfit==="plain"){
     if(fem)line("M-44,110Q0,150 44,110","rgba(255,255,255,.55)",6);
     else{shape("M-42,104L0,146L-22,162L-56,112Z",col2);shape("M42,104L0,146L22,162L56,112Z",col2)}
   } else if(fem){
@@ -470,6 +504,7 @@ function person(c,x,y,s,col,mouth,t,active){
   const o=mouth*19;
   if(o>2){const m=new Path2D(`M-25,42Q0,34 25,42Q${18},${48+o*1.5} 0,${49+o*1.5}Q-18,${48+o*1.5} -25,42Z`);g.save();g.fillStyle="#5d1c22";g.fill(m);g.clip(m);box(-22,37,44,9,3,"#fbf7f2");disc(0,50+o*1.5,15,9,"#c96a6e");g.restore();g.strokeStyle=lip;g.lineWidth=5;g.stroke(m)}
   else{shape("M-24,43Q-10,35 0,40Q10,35 24,43Q0,47 -24,43Z",lip);shape("M-24,43Q0,47 24,43Q0,60 -24,43Z",fem?"#c96a6e":"#b77269")}
+  if(outfit==="teacher"){g.strokeStyle="#2b2b2b";g.lineWidth=4;for(const m of [-1,1]){g.beginPath();g.ellipse(33*m,-22,24,19,0,0,7);g.stroke()}line("M-9,-24Q0,-30 9,-24","#2b2b2b",4)}
   if(k==="man")shape("M-33,38Q-14,22 0,31Q14,22 33,38Q14,33 0,38Q-14,33 -33,38Z",hair);
   if(k==="elder")shape("M-40,44Q-16,20 0,32Q16,20 40,44Q16,35 0,40Q-16,35 -40,44Z","#f2f4f5");
   /* hair on top */
@@ -499,7 +534,7 @@ function draw(t){
   const grd=g.createLinearGradient(0,0,0,1280);const md0=MOODS[S.mood]||MOODS.none;grd.addColorStop(0,md0[1]);grd.addColorStop(1,md0[2]);
   g.fillStyle=grd;g.fillRect(0,0,720,1280);
   const n=S.chars.length, idx=Math.max(0,S.chars.findIndex(c=>cur&&c.id===cur.c));
-  const xs=n===1?[360]:n===2?[525,195]:[585,360,135];
+  const xs=n===1?[360]:n===2?[525,195]:n===3?[585,360,135]:n===4?[630,450,270,90]:[642,501,360,219,78];
   const glow=g.createRadialGradient(xs[idx],760,20,xs[idx],760,330);glow.addColorStop(0,"rgba(255,215,140,.30)");glow.addColorStop(1,"rgba(255,215,140,0)");g.fillStyle=glow;g.fillRect(0,0,720,1280);
   g.direction="rtl";g.textAlign="center";g.textBaseline="middle";
   g.fillStyle="#fff3da";g.font="800 52px "+F;wrap(S.title,640).slice(0,2).forEach((s,i)=>g.fillText(s,360,95+i*70));
@@ -516,9 +551,9 @@ function draw(t){
     const active=i===idx, a=cur&&audio[cur.id];
     let mouth=0;
     if(playing&&active&&cur){ if(a)mouth=Math.min(1,(a.env[Math.floor(local/.03)]||0)*1.6); else if(local<durOf(cur)-.4)mouth=Math.abs(Math.sin(local*11))*.6 }
-    const s=(n===3?.78:1)*(active?1.06:.92);
-    if(photos[c.id])photoFace(photos[c.id],xs[i],800,(n===3?100:140)*(active?1.06:.92),active&&playing?mouth:0);else person(c,xs[i],732,s,COL[i],mouth,t,active&&playing);
-    g.direction="rtl";g.fillStyle=active?"#ffd98a":"#b9d3d4";g.font="700 32px "+F;g.fillText(c.name,xs[i],1062);
+    const s=(n>=5?.42:n===4?.52:n===3?.78:1)*(active?1.06:.92), py=n>=4?870:732;
+    if(photos[c.id])photoFace(photos[c.id],xs[i],800,(n>=5?64:n===4?80:n===3?100:140)*(active?1.06:.92),active&&playing?mouth:0);else person(c,xs[i],py,s,COL[i],mouth,t,active&&playing);
+    g.direction="rtl";g.fillStyle=active?"#ffd98a":"#b9d3d4";g.font="700 "+(n>=4?22:32)+"px "+F;g.fillText(c.name,xs[i],1062,720/n-8);
   });
   if(cur&&cur.text){g.font="700 40px "+F;const ls=wrap(cur.text,600).slice(0,4),h=ls.length*58+34;
     box(30,1085,660,h>150?150:h,26,"rgba(255,255,255,.96)");
@@ -623,6 +658,8 @@ function localPlan(task){
   const items=named();
   if(items.length&&(PERF.test(task)||items.some(i=>imgOf(i.n)||emojiOf(i.n)))){const mood=/تاڵ/.test(task)?"bitter":/شیرین/.test(task)?"sweet":/فێنک|تازەیی/.test(task)?"fresh":/گەرم|چێو/.test(task)?"warm":"none";
     return {title:"",mood,scenes:[{type:"mix",items,sec:6},{type:"spin",items,sec:5}],lines:[]};}
+  const cast=castIn(task);
+  if(cast.length)return {title:"",cast,scenes:[],lines:[]};
   const rows=task.split(/[\n؛.!؟?]+/).map(x=>x.trim()).filter(Boolean);
   return {title:"",scenes:[rows.length>1?{type:"steps",title:"",rows,sec:rows.length*1.8+1}:{type:"text",text:task,sec:4}],lines:[]};
 }
@@ -630,7 +667,9 @@ const PLACE=["","سڵاو، ئەمڕۆ باسی چی دەکەین؟","ئەمڕۆ
 function apply(out){
   const scenes=(out&&Array.isArray(out.scenes)?out.scenes:[]).filter(x=>cleanFx(x));
   const added=($("talk").checked&&out&&Array.isArray(out.lines)?out.lines:[]).slice(0,10).filter(x=>x&&x.text);
-  if(!scenes.length&&!added.length)return false;
+  const cast=(out&&Array.isArray(out.cast)?out.cast:[]).filter(n=>ROLES[n]);
+  if(!scenes.length&&!added.length&&!cast.length)return false;
+  if(cast.length)setCast(cast);
   if($("swap").checked){S.fx=[];S.lines=S.lines.filter(l=>audio[l.id]||media[l.id]||(!added.length&&!l.ai&&!PLACE.includes(l.text.trim())));if(out.title){S.title=String(out.title).slice(0,60);$("title").value=S.title}}
   else if(added.length)S.lines=S.lines.filter(l=>audio[l.id]||media[l.id]||!PLACE.includes(l.text.trim()));
   added.forEach((x,i)=>S.lines.push({id:Date.now()%1e9+i,c:S.chars[Math.abs(x.who|0)%S.chars.length].id,text:String(x.text).slice(0,160),ai:true}));
@@ -645,13 +684,14 @@ $("ask").onclick=async()=>{
     if(!sample)throw {code:"unavailable"};
     const stop=new AbortController(), timer=setTimeout(()=>stop.abort(),60000);
     const out=await sample.json(`You direct short vertical videos (720x1280 canvas) on ANY subject: teaching maths, poetry, history, art, music, cooking, stories, adverts. The person writes an instruction in Kurdish (Sorani/southern). Reply with JSON only:
-{"title":"short Kurdish title of THIS task","mood":"none|sweet|bitter|fresh|warm (only for perfume or food: how it smells or tastes)","scenes":[...],"lines":[{"who":0,"text":"Kurdish sentence a character says"}],"note":"one short Kurdish sentence about what you could not do, or empty"}
+{"title":"short Kurdish title of THIS task","cast":["only names from the people list, when the instruction names people; else empty"],"mood":"none|sweet|bitter|fresh|warm (only for perfume or food: how it smells or tastes)","scenes":[...],"lines":[{"who":0,"text":"Kurdish sentence a character says"}],"note":"one short Kurdish sentence about what you could not do, or empty"}
 Scene kinds:
 {"type":"steps","title":"","rows":["one row each, max 9"],"sec":8} rows appear one by one (worked maths, poem verses, recipe steps, history timeline).
 {"type":"custom","title":"","sec":8,"els":[{"k":"emoji|text|circle|rect|line|arrow","v":"emoji or text","x":360,"y":640,"x2":0,"y2":0,"tx":null,"ty":null,"size":80,"c":"#rrggbb","at":0,"spin":0}]} a free animation: each element appears at second "at", may move to tx,ty, may spin (radians per second). x2,y2 only for line/arrow (size = thickness). Keep content between y=280 and y=1050; the title sits at y=210. Use this for anything the other kinds cannot show, with emoji for objects.
 {"type":"mix|fly|rain|spin","items":[{"n":"Kurdish label","c":"#rrggbb","s":"circle|slice|berry|leaf|flower|wood|gem|bean","e":"one emoji that looks like the thing"}],"sec":4} ingredients stirred in a plate / perfume bottle thrown to the sky / falling / orbiting a bottle. Use fly and spin only about perfume.
 {"type":"text","text":"large words","sec":3}
-Every scene may have "when":"before" or "after" the talking. ${$("talk").checked?'Write "lines" (what the characters say), only as many as the instruction needs;':'Return "lines":[] — do not write any sentences for the characters;'} who is the character index among ${S.chars.length}. Check every fact, sum and spelling; do not invent poem verses and attribute them to a real poet, and do not reproduce copyrighted song lyrics or poems.
+People list: ${JSON.stringify(Object.keys(ROLES))}. When "cast" is not empty, "who" is an index into cast. Never show the instruction itself as text on screen.
+Every scene may have "when":"before" or "after" the talking. ${$("talk").checked?'Write "lines" (what the characters say), only as many as the instruction needs;':'Return "lines":[] — do not write any sentences for the characters;'} who is the character index (${S.chars.length} characters now). Check every fact, sum and spelling; do not invent poem verses and attribute them to a real poet, and do not reproduce copyrighted song lyrics or poems.
 If an ingredient is one of these saved names, write it exactly like this: ${JSON.stringify(Object.values(S.lib||{}))}. Use only names and facts from this instruction, never ones from an earlier task.
 Named items: ${JSON.stringify($("notes").value)}
 Instruction: ${JSON.stringify(task)}`,{cache:false,signal:stop.signal});
@@ -660,7 +700,7 @@ Instruction: ${JSON.stringify(task)}`,{cache:false,signal:stop.signal});
     why="empty";
   }catch(e){why=e&&e.code||"error"}
   const WHY={unavailable:"ژیری دەستکرد لێرە بەردەست نییە",not_granted:"ڕێگە بە ژیری دەستکرد نەدراوە",rate_limited:"سنووری بەکارهێنانی ژیری دەستکرد پڕ بووە",cancelled:"ژیری دەستکرد وەڵامی نەدایەوە"};
-  apply(localPlan(task));
+  const lp=localPlan(task);lp.cast=lp.cast||castIn(task);apply(lp);
   say2((WHY[why]||"ژیری دەستکرد کاری نەکرد ("+why+")")+"، بۆیە دیمەنێکی سادەم لە نووسینەکەت دروست کرد. «پێشبینین» دابگرە.");
   $("ask").disabled=false;
 };
