@@ -88,6 +88,7 @@ progress{width:100%;accent-color:var(--acc)}
    <label id="askBox">بنووسە چی بکات<textarea id="task" placeholder="بۆ نموونە: ٧×٨ بۆ منداڵان فێر بکە · چێشتی دۆڵمە هەنگاو بە هەنگاو · مێژووی نەورۆز بە کورتی"></textarea></label>
    <label>ناوی شتەکان بۆ دوگمەکان (ئارەزوومەندانە، بە کۆما)<input id="notes" placeholder="تۆرەنج، مێوژە ڕەشە، عەنبەر"></label>
    <label class="chk"><input type="checkbox" id="swap" checked> کاری نوێ: دیمەن و ڕستە کۆنە بێدەنگەکان لاببە</label>
+   <label class="chk"><input type="checkbox" id="talk"> ڕستەی قسەکردنیش بنووسە</label>
    <button class="pri" id="ask">✨ ئەنجامی بدە</button>
    <p class="note" id="askMsg" role="status"></p>
    <div class="row" id="quick"></div>
@@ -628,11 +629,11 @@ function localPlan(task){
 const PLACE=["","سڵاو، ئەمڕۆ باسی چی دەکەین؟","ئەمڕۆ شتێکی نوێ فێر دەبین.","سڵاو، ئەمڕۆ باسی چ عەترێک دەکەین؟","باسی پێرسیۆس، بەرامەکەی تۆرەنج و عەنبەرە."];
 function apply(out){
   const scenes=(out&&Array.isArray(out.scenes)?out.scenes:[]).filter(x=>cleanFx(x));
-  const added=(out&&Array.isArray(out.lines)?out.lines:[]).slice(0,10).filter(x=>x&&x.text);
+  const added=($("talk").checked&&out&&Array.isArray(out.lines)?out.lines:[]).slice(0,10).filter(x=>x&&x.text);
   if(!scenes.length&&!added.length)return false;
-  if($("swap").checked){S.fx=[];S.lines=S.lines.filter(l=>audio[l.id]||media[l.id]);if(out.title){S.title=String(out.title).slice(0,60);$("title").value=S.title}}
+  if($("swap").checked){S.fx=[];S.lines=S.lines.filter(l=>audio[l.id]||media[l.id]||(!added.length&&!l.ai&&!PLACE.includes(l.text.trim())));if(out.title){S.title=String(out.title).slice(0,60);$("title").value=S.title}}
   else if(added.length)S.lines=S.lines.filter(l=>audio[l.id]||media[l.id]||!PLACE.includes(l.text.trim()));
-  added.forEach((x,i)=>S.lines.push({id:Date.now()%1e9+i,c:S.chars[Math.abs(x.who|0)%S.chars.length].id,text:String(x.text).slice(0,160)}));
+  added.forEach((x,i)=>S.lines.push({id:Date.now()%1e9+i,c:S.chars[Math.abs(x.who|0)%S.chars.length].id,text:String(x.text).slice(0,160),ai:true}));
   if(MOODS[out.mood]){S.mood=out.mood;$("mood").value=out.mood}
   addFx(scenes);persist();renderFx();renderLines();loadScents();return true;
 }
@@ -650,7 +651,7 @@ Scene kinds:
 {"type":"custom","title":"","sec":8,"els":[{"k":"emoji|text|circle|rect|line|arrow","v":"emoji or text","x":360,"y":640,"x2":0,"y2":0,"tx":null,"ty":null,"size":80,"c":"#rrggbb","at":0,"spin":0}]} a free animation: each element appears at second "at", may move to tx,ty, may spin (radians per second). x2,y2 only for line/arrow (size = thickness). Keep content between y=280 and y=1050; the title sits at y=210. Use this for anything the other kinds cannot show, with emoji for objects.
 {"type":"mix|fly|rain|spin","items":[{"n":"Kurdish label","c":"#rrggbb","s":"circle|slice|berry|leaf|flower|wood|gem|bean","e":"one emoji that looks like the thing"}],"sec":4} ingredients stirred in a plate / perfume bottle thrown to the sky / falling / orbiting a bottle. Use fly and spin only about perfume.
 {"type":"text","text":"large words","sec":3}
-Every scene may have "when":"before" or "after" the talking. Add "lines" only if the person asks for talking, a lesson or a dialogue; who is the character index among ${S.chars.length}. Check every fact, sum and spelling; do not invent poem verses and attribute them to a real poet, and do not reproduce copyrighted song lyrics or poems.
+Every scene may have "when":"before" or "after" the talking. ${$("talk").checked?'Write "lines" (what the characters say), only as many as the instruction needs;':'Return "lines":[] — do not write any sentences for the characters;'} who is the character index among ${S.chars.length}. Check every fact, sum and spelling; do not invent poem verses and attribute them to a real poet, and do not reproduce copyrighted song lyrics or poems.
 If an ingredient is one of these saved names, write it exactly like this: ${JSON.stringify(Object.values(S.lib||{}))}. Use only names and facts from this instruction, never ones from an earlier task.
 Named items: ${JSON.stringify($("notes").value)}
 Instruction: ${JSON.stringify(task)}`,{cache:false,signal:stop.signal});
