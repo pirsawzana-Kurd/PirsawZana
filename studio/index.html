@@ -369,7 +369,7 @@ $("music").replaceChildren(...Object.entries(MUSIC).map(([v,t])=>el("option",{va
 $("mvol").value=S.mvol||.2;$("mvol").oninput=e=>{S.mvol=+e.target.value;persist()};
 $("music").onchange=e=>{const v=e.target.value;if(v==="file")picker("audio/*",async f=>{musicFile=await ac().decodeAudioData(await f.arrayBuffer());S.music="file";persist();say("موسیقاکە زیاد کرا.")});else{S.music=v;persist()}};
 async function musicFor(sec){const m=S.music||"none";if(m==="none")return null;if(m==="file")return musicFile;return makeMusic(m,sec)}
-function musicSource(buf,sec,dest){const s=ac().createBufferSource(),gn=ac().createGain();s.buffer=buf;s.loop=true;gn.gain.value=S.mvol||.2;s.connect(gn);gn.connect(ac().destination);if(dest)gn.connect(dest);return s}
+function musicSource(buf,sec,dest){const s=ac().createBufferSource(),gn=ac().createGain();s.buffer=buf;s.loop=true;gn.gain.value=(S.mvol||.2)*2.5;s.connect(gn);gn.connect(ac().destination);if(dest)gn.connect(dest);return s}
 $("hearMusic").onclick=async()=>{stopAll();await ac().resume();const b=await musicFor(8);if(!b)return say("سەرەتا جۆرە موسیقایەک هەڵبژێرە.");const s=musicSource(b);s.start();s.stop(ac().currentTime+8);run={srcs:[s],single:true};s.onended=()=>{if(run&&run.srcs[0]===s)run=null}};
 $("sadd").onclick=()=>{const n=$("sname").value.trim();if(!n){$("smsg").textContent="سەرەتا ناوی بەرامەکە بنووسە.";return}picker("image/*",async f=>{await saveScent(n,f);$("sname").value="";$("smsg").textContent="✓ «"+n+"» پاشەکەوت کرا."})};
 for(const k of ["pre","post"]){$(k).value=S[k]||0;$(k).oninput=e=>{S[k]=Math.max(0,Math.min(15,+e.target.value||0));persist()}}
@@ -583,9 +583,9 @@ function drawFx(f,t){
     bottle(360,720,400,0);
   } else if(f.type==="spin"){
     const grow=ease(p/.3);
-    const pts=f.items.map((it,i)=>{const a=i*6.283/n+t*1.6;return{it,x:360+Math.cos(a)*265*grow,y:700+Math.sin(a)*150*grow,z:Math.sin(a)}});
+    const pts=f.items.map((it,i)=>{const a=i*6.283/n+t*1.6;return{it,x:360+Math.cos(a)*275*grow,y:720+Math.sin(a)*225*grow,z:Math.sin(a)}});
     const paint=o=>{item(o.it,o.x,o.y,38+o.z*12,t);label(o.it.n,o.x,o.y+76,28)};
-    pts.filter(o=>o.z<0).forEach(paint);bottle(360,700,420,0);pts.filter(o=>o.z>=0).forEach(paint);
+    pts.filter(o=>o.z<0).forEach(paint);bottle(360,720,300,0);pts.filter(o=>o.z>=0).forEach(paint);
   } else {
     g.save();g.translate(360,640);const k=.6+.4*ease(p/.25);g.scale(k,k);g.direction="rtl";g.font="800 64px "+F;
     const ls=wrap(f.text||S.title,620).slice(0,5);ls.forEach((s,i)=>label(s,0,(i-(ls.length-1)/2)*96,64));g.restore();
